@@ -5,6 +5,7 @@ import {
   especificaciones,
   filtrar,
   filtrosVacios,
+  fotosDe,
   mensajeCotizacion,
   nombreProducto,
   numeroWhatsApp,
@@ -139,5 +140,35 @@ describe('catálogo: lógica', () => {
     expect(botonesPagina(3, 6)).toEqual([1, 2, 3, 4, 5, 6])
     expect(botonesPagina(5, 12)).toEqual([1, '…', 4, 5, 6, '…', 12])
     expect(botonesPagina(6, 6)).toEqual([1, '…', 5, 6])
+  })
+})
+
+describe('fotosDe', () => {
+  const base: Producto = {
+    id: 'a',
+    marca: '',
+    modelo: '',
+    categoria: null,
+    condicion: null,
+    sku: null,
+    precio: null,
+    piezas: 1,
+    procesador: null,
+    memoriaRAM: null,
+    almacenamiento: null,
+    gpu: null,
+    color: null,
+    accesorios: [],
+    alta: null
+  }
+
+  it('usa las fotos de Storage; si no hay, la foto anterior; si no, ninguna', () => {
+    const fotos = [
+      { url: 'g1', miniatura: 'm1' },
+      { url: 'g2', miniatura: 'm2' }
+    ]
+    expect(fotosDe({ ...base, foto: 'm1', fotos })).toEqual(fotos)
+    expect(fotosDe({ ...base, foto: 'vieja' })).toEqual([{ url: 'vieja', miniatura: 'vieja' }])
+    expect(fotosDe({ ...base, foto: null, fotos: [] })).toEqual([])
   })
 })

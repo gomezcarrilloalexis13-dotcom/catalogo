@@ -13,8 +13,8 @@ import {
   Watch,
   type LucideIcon
 } from 'lucide-react'
-import { useState } from 'react'
-import { botonesPagina, dinero, nombreProducto, type Producto } from './logica'
+import { useRef, useState } from 'react'
+import { botonesPagina, dinero, fotosDe, nombreProducto, type Producto } from './logica'
 
 const ICONOS: Record<string, LucideIcon> = {
   laptop: Laptop,
@@ -72,6 +72,86 @@ export function ImagenProducto({ p, grande = false }: { p: Producto; grande?: bo
           {p.marca}
         </span>
       )}
+    </div>
+  )
+}
+
+/**
+ * Las fotos en la ficha: se desliza con el dedo (scroll-snap), con flechas y
+ * miniaturas abajo. Con una sola foto (o ninguna) es la imagen de siempre.
+ */
+export function GaleriaProducto({ p }: { p: Producto }) {
+  const fotos = fotosDe(p)
+  const pista = useRef<HTMLDivElement | null>(null)
+  const [actual, setActual] = useState(0)
+  if (fotos.length <= 1) {
+    return <ImagenProducto p={fotos[0] ? { ...p, foto: fotos[0].url } : p} grande />
+  }
+  const ir = (i: number) => {
+    const el = pista.current
+    if (!el) return
+    const destino = (i + fotos.length) % fotos.length
+    el.scrollTo({ left: destino * el.clientWidth, behavior: 'smooth' })
+    setActual(destino)
+  }
+  const flecha =
+    'absolute top-1/2 -translate-y-1/2 rounded-full bg-white/85 p-1.5 text-marino shadow-md transition hover:bg-white'
+  return (
+    <div>
+      <div className="relative">
+        <div
+          ref={pista}
+          onScroll={(e) => {
+            const el = e.currentTarget
+            setActual(Math.round(el.scrollLeft / Math.max(1, el.clientWidth)))
+          }}
+          className="flex aspect-[4/3] snap-x snap-mandatory overflow-x-auto rounded-2xl bg-white [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {fotos.map((f, i) => (
+            <img
+              key={f.url}
+              src={f.url}
+              alt={`${nombreProducto(p)}, foto ${i + 1} de ${fotos.length}`}
+              loading={i === 0 ? 'eager' : 'lazy'}
+              decoding="async"
+              className="h-full w-full flex-none snap-center object-contain"
+            />
+          ))}
+        </div>
+        <button
+          type="button"
+          aria-label="Foto anterior"
+          onClick={() => ir(actual - 1)}
+          className={`${flecha} left-2`}
+        >
+          <ChevronLeft className="h-5 w-5" />
+        </button>
+        <button
+          type="button"
+          aria-label="Foto siguiente"
+          onClick={() => ir(actual + 1)}
+          className={`${flecha} right-2`}
+        >
+          <ChevronRight className="h-5 w-5" />
+        </button>
+        <span className="absolute bottom-2 right-3 rounded-full bg-marino/70 px-2 py-0.5 text-xs font-semibold text-white">
+          {actual + 1} / {fotos.length}
+        </span>
+      </div>
+      <div className="mt-2 flex gap-2">
+        {fotos.map((f, i) => (
+          <button
+            key={f.miniatura}
+            type="button"
+            aria-label={`Ver foto ${i + 1}`}
+            aria-current={i === actual}
+            onClick={() => ir(i)}
+            className={`h-14 w-16 overflow-hidden rounded-lg border-2 bg-white transition ${i === actual ? 'border-naranja' : 'border-transparent opacity-70 hover:opacity-100'}`}
+          >
+            <img src={f.miniatura} alt="" loading="lazy" className="h-full w-full object-cover" />
+          </button>
+        ))}
+      </div>
     </div>
   )
 }

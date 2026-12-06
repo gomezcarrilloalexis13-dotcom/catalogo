@@ -37,6 +37,7 @@ import {
 import {
   Disponibilidad,
   Etiqueta,
+  GaleriaProducto,
   ImagenProducto,
   Paginacion,
   Precio,
@@ -559,7 +560,7 @@ export default function App() {
               </button>
             </div>
             <div className="grid gap-6 md:grid-cols-2">
-              <ImagenProducto key={abierto.id} p={abierto} grande />
+              <GaleriaProducto key={abierto.id} p={abierto} />
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.16em] text-acero">
                   {abierto.marca}

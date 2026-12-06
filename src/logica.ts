@@ -15,8 +15,16 @@ export interface Producto {
   color: string | null
   accesorios: string[]
   alta: string | null
-  /** Dirección de la foto, o null si el equipo no tiene. */
+  /** La foto principal en chico (la de la tarjeta), o null si el equipo no tiene. */
   foto?: string | null
+  /** Hasta 4 fotos: grande para la ficha y miniatura. */
+  fotos?: { url: string; miniatura: string }[]
+}
+
+/** Las fotos de la ficha (grande + miniatura); con solo la foto anterior, esa. */
+export function fotosDe(p: Producto): { url: string; miniatura: string }[] {
+  if (p.fotos && p.fotos.length > 0) return p.fotos
+  return p.foto ? [{ url: p.foto, miniatura: p.foto }] : []
 }
 
 export interface Servicio {

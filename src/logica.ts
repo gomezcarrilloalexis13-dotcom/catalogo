@@ -15,6 +15,8 @@ export interface Producto {
   color: string | null
   accesorios: string[]
   alta: string | null
+  /** Dirección de la foto, o null si el equipo no tiene. */
+  foto?: string | null
 }
 
 export interface Servicio {

@@ -20,20 +20,174 @@ html {
 }
 body {
   @apply bg-fondo text-marino antialiased;
+  position: relative;
   font-family: var(--font-sans);
 }
 
-/* Entrada suave de las tarjetas; nada si el sistema pide menos movimiento. */
-@keyframes entra {
+/* Luz cálida quieta detrás de todo (como la app de escritorio con «Vidrio»):
+   es lo que el vidrio deja ver desenfocado. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(38% 34% at 82% 8%, rgb(71 114 143 / 0.22), transparent 70%),
+    radial-gradient(34% 40% at 12% 92%, rgb(232 117 36 / 0.14), transparent 70%),
+    radial-gradient(30% 30% at 50% 50%, rgb(141 180 211 / 0.12), transparent 70%);
+}
+
+/* Vidrio: los mismos valores que la app de escritorio (tema claro). */
+.vidrio {
+  background: rgb(255 255 255 / 0.56);
+  border: 1px solid rgb(255 255 255 / 0.75);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.8),
+    0 12px 32px rgb(23 50 77 / 0.1);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+}
+.vidrio-fuerte {
+  background: rgb(255 255 255 / 0.9);
+  border: 1px solid rgb(255 255 255 / 0.8);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 24px 60px rgb(15 34 54 / 0.22);
+  backdrop-filter: blur(28px) saturate(170%);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+}
+/* Sobre la portada azul. */
+.vidrio-oscuro {
+  background: rgb(255 255 255 / 0.1);
+  border: 1px solid rgb(255 255 255 / 0.22);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* Al pasar el mouse: la tarjeta sube y una luz naranja se enciende debajo. */
+.tarjeta {
+  transition:
+    box-shadow 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (hover: hover) {
+  .tarjeta:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.8),
+      0 0 0 1px rgb(232 117 36 / 0.38),
+      0 26px 46px -22px rgb(232 117 36 / 0.5);
+  }
+}
+
+/* Las tarjetas entran desenfocadas y se aclaran, una tras otra. */
+@keyframes vidrioEntra {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(14px) scale(0.985);
+    filter: blur(6px);
   }
   to {
     opacity: 1;
     transform: none;
+    filter: none;
   }
 }
+/* `backwards`: al terminar suelta el transform, así el hover puede subir la tarjeta. */
+.entra {
+  animation: vidrioEntra 560ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+/* Ventanas (ficha, cotización): aparecen con un pequeño rebote. */
+@keyframes vidrioAparece {
+  0% {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.01) translateY(0);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes velo {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes desliza {
+  from {
+    transform: translateX(100%);
+  }
+}
+.aparece {
+  animation: vidrioAparece 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.velo {
+  animation: velo 240ms ease-out both;
+}
+.desliza {
+  animation: desliza 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Brillo que cruza los botones naranjas cada pocos segundos. */
+@keyframes brillo {
+  0%,
+  78% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+  }
+}
+.brillo {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.brillo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.45), transparent);
+  animation: brillo 5s ease-in-out infinite;
+}
+
+/* Manchas de luz de la portada: flotan despacio. */
+@keyframes flota {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(-30px, 24px) scale(1.12);
+  }
+}
+.flota {
+  animation: flota 14s ease-in-out infinite;
+}
+.flota-lenta {
+  animation: flota 20s ease-in-out infinite reverse;
+}
+
+/* La foto aparece suave cuando termina de bajar. */
+.foto {
+  opacity: 0;
+  transition:
+    opacity 400ms ease,
+    transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.foto[data-cargada] {
+  opacity: 1;
+}
+
 @keyframes nuevo {
   0%,
   100% {
@@ -43,16 +197,39 @@ body {
     box-shadow: 0 0 0 4px rgb(232 117 36 / 0.45);
   }
 }
-.entra {
-  animation: entra 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
 .recien {
-  animation: nuevo 2.4s ease-out 2;
+  animation:
+    vidrioEntra 560ms cubic-bezier(0.16, 1, 0.3, 1) backwards,
+    nuevo 2.4s ease-out 2;
+}
+
+/* «Reducir transparencia» o «más contraste»: superficies sólidas. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .vidrio,
+  .vidrio-fuerte {
+    background: #fff;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .vidrio-oscuro {
+    background: rgb(255 255 255 / 0.18);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .entra,
-  .recien {
+  .recien,
+  .aparece,
+  .velo,
+  .desliza,
+  .flota,
+  .flota-lenta,
+  .brillo::after {
     animation: none;
+  }
+  .tarjeta:hover {
+    transform: none;
   }
   html {
     scroll-behavior: auto;

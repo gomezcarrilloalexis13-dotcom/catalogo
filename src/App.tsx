@@ -124,7 +124,7 @@ export default function App() {
   return (
     <div className="min-h-screen">
       {/* Encabezado */}
-      <header className="sticky top-0 z-30 border-b border-marino/8 bg-white/85 backdrop-blur-md">
+      <header className="vidrio sticky top-0 z-30 !border-x-0 !border-t-0">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6">
           <a href="#" onClick={() => abrir(null)} className="shrink-0">
             <img
@@ -141,13 +141,13 @@ export default function App() {
               onChange={(e) => cambiar('texto', e.target.value)}
               placeholder="Buscar: laptop i5, 16 GB, iPhone…"
               aria-label="Buscar productos"
-              className="w-full rounded-full border border-marino/12 bg-fondo py-2.5 pl-9 pr-4 text-sm outline-none transition focus:border-acero focus:ring-2 focus:ring-acero/25"
+              className="w-full rounded-full border border-white/80 bg-white/60 py-2.5 pl-9 pr-4 text-sm outline-none transition focus:border-acero focus:ring-2 focus:ring-acero/25"
             />
           </label>
           <button
             type="button"
             onClick={() => setVerCotizacion(true)}
-            className="relative ml-auto flex md:ml-0 items-center gap-2 rounded-full bg-marino px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-marino-profundo"
+            className="relative ml-auto flex items-center gap-2 rounded-full bg-marino px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-marino/25 transition hover:-translate-y-0.5 hover:bg-marino-profundo md:ml-0"
           >
             <ShoppingBag className="h-4 w-4" />
             <span className="hidden sm:inline">Cotización</span>
@@ -167,7 +167,7 @@ export default function App() {
               onChange={(e) => cambiar('texto', e.target.value)}
               placeholder="Buscar productos"
               aria-label="Buscar productos"
-              className="w-full rounded-full border border-marino/12 bg-fondo py-2.5 pl-9 pr-4 text-sm outline-none focus:border-acero"
+              className="w-full rounded-full border border-white/80 bg-white/60 py-2.5 pl-9 pr-4 text-sm outline-none focus:border-acero"
             />
           </label>
         </div>
@@ -175,10 +175,10 @@ export default function App() {
 
       {/* Portada */}
       <section className="relative overflow-hidden bg-gradient-to-br from-marino via-marino to-acero text-white">
-        <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-naranja/25 blur-3xl" />
-        <div className="absolute -bottom-32 left-1/3 h-72 w-72 rounded-full bg-acero/40 blur-3xl" />
+        <div className="flota absolute -right-24 -top-24 h-80 w-80 rounded-full bg-naranja/30 blur-3xl" />
+        <div className="flota-lenta absolute -bottom-32 left-1/3 h-72 w-72 rounded-full bg-acero-claro/40 blur-3xl" />
         <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
-          <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold tracking-wide">
+          <p className="mb-3 vidrio-oscuro inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold tracking-wide">
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
@@ -194,7 +194,7 @@ export default function App() {
           <div className="mt-6 flex flex-wrap gap-3">
             <a
               href="#productos"
-              className="rounded-full bg-naranja px-5 py-3 font-semibold shadow-lg shadow-naranja/30 transition hover:bg-naranja-oscuro"
+              className="brillo rounded-full bg-naranja px-5 py-3 font-semibold shadow-lg shadow-naranja/30 transition hover:-translate-y-0.5 hover:bg-naranja-oscuro"
             >
               Ver {productos.length > 0 ? `${productos.length} equipos` : 'equipos'}
             </a>
@@ -203,7 +203,7 @@ export default function App() {
                 href={urlWhatsApp(numero, '¡Hola! Vi su catálogo y tengo una pregunta.')}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-2 rounded-full bg-white/10 px-5 py-3 font-semibold ring-1 ring-white/25 transition hover:bg-white/20"
+                className="vidrio-oscuro flex items-center gap-2 rounded-full px-5 py-3 font-semibold transition hover:-translate-y-0.5 hover:bg-white/20"
               >
                 <MessageCircle className="h-4 w-4" /> Escríbenos
               </a>
@@ -219,12 +219,13 @@ export default function App() {
           [CreditCard, 'Efectivo, tarjeta o transferencia', 'O combinados'],
           [BadgeCheck, 'Apartado con anticipo', 'Llévatelo al liquidar'],
           [Wrench, 'Servicio técnico', 'Diagnóstico y reparación']
-        ].map(([Icono, titulo, texto]) => {
+        ].map(([Icono, titulo, texto], i) => {
           const I = Icono as typeof ShieldCheck
           return (
             <div
               key={titulo as string}
-              className="flex items-start gap-3 rounded-2xl bg-white p-4 ring-1 ring-marino/8"
+              className="vidrio tarjeta entra flex items-start gap-3 rounded-2xl p-4"
+              style={{ animationDelay: `${i * 70}ms` }}
             >
               <I className="mt-0.5 h-5 w-5 shrink-0 text-naranja" />
               <div>
@@ -252,8 +253,8 @@ export default function App() {
                     onClick={() => cambiar('categoria', cat)}
                     className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ring-1 transition ${
                       activa
-                        ? 'bg-marino text-white ring-marino'
-                        : 'bg-white text-marino ring-marino/12 hover:ring-acero'
+                        ? 'bg-marino text-white shadow-lg shadow-marino/25 ring-marino'
+                        : 'vidrio text-marino ring-transparent hover:-translate-y-0.5'
                     }`}
                   >
                     {cat && <Icono className="h-4 w-4" />}
@@ -273,7 +274,7 @@ export default function App() {
               type="button"
               aria-pressed={filtros.condicion === c}
               onClick={() => cambiar('condicion', filtros.condicion === c ? null : c)}
-              className={`rounded-full px-3 py-1.5 text-xs font-semibold ring-1 transition ${filtros.condicion === c ? 'bg-acero text-white ring-acero' : 'ring-marino/15 hover:ring-acero'}`}
+              className={`rounded-full px-3 py-1.5 text-xs font-semibold ring-1 transition ${filtros.condicion === c ? 'bg-acero text-white ring-acero' : 'vidrio ring-transparent hover:-translate-y-0.5'}`}
             >
               {c}
             </button>
@@ -282,7 +283,7 @@ export default function App() {
             aria-label="Marca"
             value={filtros.marca ?? ''}
             onChange={(e) => cambiar('marca', e.target.value || null)}
-            className="rounded-full border border-marino/15 bg-white px-3 py-1.5 text-xs font-semibold"
+            className="vidrio rounded-full px-3 py-1.5 text-xs font-semibold"
           >
             <option value="">Todas las marcas</option>
             {marcas.map(([m, n]) => (
@@ -293,7 +294,7 @@ export default function App() {
             aria-label="Precio máximo"
             value={filtros.precioMax ?? ''}
             onChange={(e) => cambiar('precioMax', e.target.value ? Number(e.target.value) : null)}
-            className="rounded-full border border-marino/15 bg-white px-3 py-1.5 text-xs font-semibold"
+            className="vidrio rounded-full px-3 py-1.5 text-xs font-semibold"
           >
             <option value="">Cualquier precio</option>
             {[1000, 3000, 5000, 8000, 12000, 20000].map((v) => (
@@ -304,7 +305,7 @@ export default function App() {
             aria-label="Ordenar"
             value={filtros.orden}
             onChange={(e) => cambiar('orden', e.target.value as Orden)}
-            className="ml-auto rounded-full border border-marino/15 bg-white px-3 py-1.5 text-xs font-semibold"
+            className="vidrio ml-auto rounded-full px-3 py-1.5 text-xs font-semibold"
           >
             <option value="recientes">Más recientes</option>
             <option value="menor">Menor precio</option>
@@ -324,13 +325,13 @@ export default function App() {
         {!catalogo && !error && (
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             {Array.from({ length: 8 }, (_, i) => (
-              <div key={i} className="aspect-[3/4] animate-pulse rounded-2xl bg-marino/8" />
+              <div key={i} className="vidrio aspect-[3/4] animate-pulse rounded-2xl" />
             ))}
           </div>
         )}
 
         {catalogo && visibles.length === 0 && (
-          <div className="rounded-2xl bg-white p-10 text-center ring-1 ring-marino/8">
+          <div className="vidrio aparece rounded-2xl p-10 text-center">
             <p className="font-display text-lg font-bold">No encontramos ese equipo por ahora</p>
             <p className="mt-1 text-sm text-slate-500">
               Pregúntanos: a veces llega mercancía nueva cada semana.
@@ -343,7 +344,7 @@ export default function App() {
                 )}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-4 inline-flex rounded-full bg-naranja px-4 py-2 text-sm font-semibold text-white"
+                className="brillo mt-4 inline-flex rounded-full bg-naranja px-4 py-2 text-sm font-semibold text-white"
               >
                 Preguntar por WhatsApp
               </a>
@@ -377,7 +378,7 @@ export default function App() {
               {catalogo.servicios.map((s) => (
                 <div
                   key={s.id}
-                  className="flex items-center justify-between gap-3 rounded-2xl bg-white p-4 ring-1 ring-marino/8"
+                  className="vidrio tarjeta flex items-center justify-between gap-3 rounded-2xl p-4"
                 >
                   <div className="flex items-center gap-3">
                     <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-acero/12 text-acero">
@@ -464,7 +465,7 @@ export default function App() {
           target="_blank"
           rel="noreferrer"
           aria-label="WhatsApp"
-          className="fixed bottom-5 right-5 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xl transition hover:scale-105"
+          className="fixed bottom-5 right-5 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xl shadow-[#25D366]/40 ring-4 ring-white/60 transition hover:scale-110"
         >
           <MessageCircle className="h-7 w-7" />
         </a>
@@ -476,11 +477,11 @@ export default function App() {
           role="dialog"
           aria-modal="true"
           aria-label={nombreProducto(abierto)}
-          className="fixed inset-0 z-40 flex items-end justify-center bg-marino-profundo/60 p-0 backdrop-blur-sm sm:items-center sm:p-6"
+          className="velo fixed inset-0 z-40 flex items-end justify-center bg-marino-profundo/45 p-0 backdrop-blur-md sm:items-center sm:p-6"
           onClick={() => abrir(null)}
         >
           <div
-            className="entra max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-t-3xl bg-white p-5 sm:rounded-3xl sm:p-7"
+            className="vidrio-fuerte aparece max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-t-3xl p-5 sm:rounded-3xl sm:p-7"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-center justify-between">
@@ -499,7 +500,7 @@ export default function App() {
               </button>
             </div>
             <div className="grid gap-6 md:grid-cols-2">
-              <ImagenProducto p={abierto} grande />
+              <ImagenProducto key={abierto.id} p={abierto} grande />
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.16em] text-acero">
                   {abierto.marca}
@@ -536,7 +537,7 @@ export default function App() {
                       href={urlWhatsApp(numero, mensajeProducto(abierto, enlaceDe(abierto)))}
                       target="_blank"
                       rel="noreferrer"
-                      className="flex flex-1 items-center justify-center gap-2 rounded-full bg-naranja px-4 py-3 font-semibold text-white transition hover:bg-naranja-oscuro"
+                      className="brillo flex flex-1 items-center justify-center gap-2 rounded-full bg-naranja px-4 py-3 font-semibold text-white shadow-lg shadow-naranja/30 transition hover:bg-naranja-oscuro"
                     >
                       <MessageCircle className="h-4 w-4" /> Me interesa
                     </a>
@@ -544,7 +545,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => agregar(abierto)}
-                    className="flex flex-1 items-center justify-center gap-2 rounded-full bg-marino px-4 py-3 font-semibold text-white"
+                    className="flex flex-1 items-center justify-center gap-2 rounded-full bg-marino px-4 py-3 font-semibold text-white shadow-lg shadow-marino/25 transition hover:bg-marino-profundo"
                   >
                     <FileText className="h-4 w-4" /> Agregar a cotización
                   </button>
@@ -552,7 +553,7 @@ export default function App() {
                     type="button"
                     onClick={() => void compartir(abierto)}
                     aria-label="Compartir"
-                    className="flex items-center justify-center rounded-full px-4 py-3 ring-1 ring-marino/15"
+                    className="vidrio flex items-center justify-center rounded-full px-4 py-3 transition hover:-translate-y-0.5"
                   >
                     <Share2 className="h-4 w-4" />
                   </button>
@@ -569,11 +570,11 @@ export default function App() {
           role="dialog"
           aria-modal="true"
           aria-label="Cotización"
-          className="fixed inset-0 z-50 flex justify-end bg-marino-profundo/50 backdrop-blur-sm"
+          className="velo fixed inset-0 z-50 flex justify-end bg-marino-profundo/40 backdrop-blur-md"
           onClick={() => setVerCotizacion(false)}
         >
           <aside
-            className="flex h-full w-full max-w-md flex-col bg-white p-5"
+            className="vidrio-fuerte desliza flex h-full w-full max-w-md flex-col !rounded-none p-5"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
@@ -594,10 +595,7 @@ export default function App() {
                 </p>
               )}
               {renglones.map(({ producto: p, cantidad }) => (
-                <div
-                  key={p.id}
-                  className="flex items-center gap-3 rounded-2xl p-3 ring-1 ring-marino/8"
-                >
+                <div key={p.id} className="vidrio entra flex items-center gap-3 rounded-2xl p-3">
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-semibold">{nombreProducto(p)}</p>
                     <p className="text-xs text-slate-500">
@@ -649,14 +647,14 @@ export default function App() {
                   onChange={(e) => setComentario(e.target.value)}
                   rows={2}
                   placeholder="Comentarios (opcional): factura, entrega, forma de pago…"
-                  className="w-full rounded-xl border border-marino/12 bg-fondo p-3 text-sm outline-none focus:border-acero"
+                  className="w-full rounded-xl border border-white/80 bg-white/60 p-3 text-sm outline-none focus:border-acero"
                 />
                 {numero ? (
                   <a
                     href={urlWhatsApp(numero, mensajeCotizacion(renglones, comentario, enlaceDe))}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex w-full items-center justify-center gap-2 rounded-full bg-naranja px-4 py-3 font-semibold text-white transition hover:bg-naranja-oscuro"
+                    className="brillo flex w-full items-center justify-center gap-2 rounded-full bg-naranja px-4 py-3 font-semibold text-white shadow-lg shadow-naranja/30 transition hover:bg-naranja-oscuro"
                   >
                     <MessageCircle className="h-4 w-4" /> Enviar por WhatsApp
                   </a>

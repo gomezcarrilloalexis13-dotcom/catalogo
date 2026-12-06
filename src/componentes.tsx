@@ -11,6 +11,7 @@ import {
   Watch,
   type LucideIcon
 } from 'lucide-react'
+import { useState } from 'react'
 import { dinero, nombreProducto, type Producto } from './logica'
 
 const ICONOS: Record<string, LucideIcon> = {
@@ -31,18 +32,40 @@ export function iconoDe(categoria: string | null): LucideIcon {
   return (categoria && ICONOS[categoria.toLowerCase()]) || Package
 }
 
-/** Mientras no haya fotos: un panel de marca con el ícono de la categoría. */
+/** La foto del equipo; sin foto (o si no carga), un panel de marca con el ícono de la categoría. */
 export function ImagenProducto({ p, grande = false }: { p: Producto; grande?: boolean }) {
   const Icono = iconoDe(p.categoria)
+  const [fallo, setFallo] = useState(false)
+  const [cargada, setCargada] = useState(false)
+  const conFoto = Boolean(p.foto) && !fallo
+  const forma = grande ? 'aspect-[4/3] rounded-2xl' : 'aspect-[4/3]'
+  if (conFoto) {
+    return (
+      <div className={`relative overflow-hidden bg-white ${forma}`}>
+        {!cargada && <div className="absolute inset-0 animate-pulse bg-marino/6" />}
+        <img
+          src={p.foto!}
+          alt={nombreProducto(p)}
+          loading={grande ? 'eager' : 'lazy'}
+          decoding="async"
+          onLoad={() => setCargada(true)}
+          onError={() => setFallo(true)}
+          data-cargada={cargada || undefined}
+          className={`foto h-full w-full ${grande ? 'object-contain' : 'object-cover group-hover:scale-[1.06]'}`}
+        />
+      </div>
+    )
+  }
   return (
     <div
-      className={`relative flex items-center justify-center overflow-hidden bg-gradient-to-br from-marino to-acero ${
-        grande ? 'aspect-[4/3] rounded-2xl' : 'aspect-[4/3]'
-      }`}
+      className={`relative flex items-center justify-center overflow-hidden bg-gradient-to-br from-marino to-acero ${forma}`}
     >
       <div className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-white/10" />
       <div className="absolute -bottom-10 -left-6 h-28 w-28 rounded-full bg-naranja/25" />
-      <Icono className={`${grande ? 'h-24 w-24' : 'h-14 w-14'} text-white/90`} strokeWidth={1.4} />
+      <Icono
+        className={`${grande ? 'h-24 w-24' : 'h-14 w-14'} text-white/90 transition duration-500 group-hover:scale-110`}
+        strokeWidth={1.4}
+      />
       {p.marca && (
         <span className="absolute bottom-3 left-4 font-display text-xs font-bold uppercase tracking-[0.18em] text-white/80">
           {p.marca}
@@ -111,7 +134,7 @@ export function TarjetaProducto({
   const resumen = [p.procesador, p.memoriaRAM, p.almacenamiento].filter(Boolean).join(' · ')
   return (
     <article
-      className={`entra group flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-marino/8 transition hover:-translate-y-0.5 hover:shadow-lg ${
+      className={`vidrio tarjeta entra group flex flex-col overflow-hidden rounded-2xl ${
         recien ? 'recien' : ''
       }`}
       style={{ animationDelay: `${Math.min(indice, 12) * 35}ms` }}

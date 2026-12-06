@@ -17,7 +17,7 @@ export interface Producto {
   alta: string | null
   /** La foto principal en chico (la de la tarjeta), o null si el equipo no tiene. */
   foto?: string | null
-  /** Hasta 4 fotos: grande para la ficha y miniatura. */
+  /** Hasta 5 fotos: grande para la ficha y miniatura. */
   fotos?: { url: string; miniatura: string }[]
 }
 

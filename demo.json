@@ -23,7 +23,8 @@
    "accesorios": [
     "Cargador original"
    ],
-   "alta": "2026-12-03T10:00:00Z"
+   "alta": "2026-12-03T10:00:00Z",
+   "foto": "./demo/laptop-1.svg"
   },
   {
    "id": "d2",
@@ -40,7 +41,8 @@
    "gpu": null,
    "color": "Gris espacial",
    "accesorios": [],
-   "alta": "2026-12-03T10:00:00Z"
+   "alta": "2026-12-03T10:00:00Z",
+   "foto": "./demo/laptop-2.svg"
   },
   {
    "id": "d3",
@@ -57,7 +59,8 @@
    "gpu": null,
    "color": null,
    "accesorios": [],
-   "alta": "2026-12-03T10:00:00Z"
+   "alta": "2026-12-03T10:00:00Z",
+   "foto": null
   },
   {
    "id": "d4",
@@ -74,7 +77,8 @@
    "gpu": null,
    "color": null,
    "accesorios": [],
-   "alta": "2026-12-03T10:00:00Z"
+   "alta": "2026-12-03T10:00:00Z",
+   "foto": "./demo/escritorio.svg"
   },
   {
    "id": "d5",
@@ -91,7 +95,8 @@
    "gpu": null,
    "color": "Azul",
    "accesorios": [],
-   "alta": "2026-12-03T10:00:00Z"
+   "alta": "2026-12-03T10:00:00Z",
+   "foto": "./demo/celular.svg"
   },
   {
    "id": "d6",
@@ -108,7 +113,8 @@
    "gpu": null,
    "color": null,
    "accesorios": [],
-   "alta": "2026-12-03T10:00:00Z"
+   "alta": "2026-12-03T10:00:00Z",
+   "foto": null
   },
   {
    "id": "d7",
@@ -125,7 +131,8 @@
    "gpu": null,
    "color": null,
    "accesorios": [],
-   "alta": "2026-12-03T10:00:00Z"
+   "alta": "2026-12-03T10:00:00Z",
+   "foto": null
   },
   {
    "id": "d8",
@@ -142,7 +149,8 @@
    "gpu": null,
    "color": null,
    "accesorios": [],
-   "alta": "2026-12-03T10:00:00Z"
+   "alta": "2026-12-03T10:00:00Z",
+   "foto": null
   }
  ],
  "servicios": [

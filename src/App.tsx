@@ -102,7 +102,11 @@ export default function App() {
   const condiciones = useMemo(() => conteo(productos, 'condicion'), [productos])
   const marcas = useMemo(() => conteo(productos, 'marca'), [productos])
   const abierto = productos.find((p) => p.id === abiertoId) ?? null
-  const numero = numeroWhatsApp(catalogo?.negocio.telefono ?? '')
+  // Demostración (?demo): datos de ejemplo; los botones de WhatsApp se ven pero no envían nada.
+  const demo = useMemo(() => new URLSearchParams(location.search).has('demo'), [])
+  const [avisoDemo, setAvisoDemo] = useState(false)
+  const numero = demo ? 'demo' : numeroWhatsApp(catalogo?.negocio.telefono ?? '')
+  const wa = (mensaje: string): string => (demo ? '#demo-whatsapp' : wa(mensaje))
   const renglones = Object.entries(cotizacion)
     .map(([id, cantidad]) => ({ producto: productos.find((p) => p.id === id), cantidad }))
     .filter((r): r is { producto: Producto; cantidad: number } => r.producto !== undefined)
@@ -148,8 +152,31 @@ export default function App() {
     window.scrollTo({ top: Math.max(0, destino), behavior: 'instant' })
   }, [pag.pagina])
 
+  function alClic(e: React.MouseEvent): void {
+    if (!demo) return
+    if ((e.target as HTMLElement).closest('a[href="#demo-whatsapp"]')) {
+      e.preventDefault()
+      setAvisoDemo(true)
+      window.setTimeout(() => setAvisoDemo(false), 3500)
+    }
+  }
+
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen" onClickCapture={alClic}>
+      {demo && (
+        <div className="bg-naranja px-4 py-2 text-center text-sm font-semibold text-white">
+          Demostración con equipos e imágenes de ejemplo · no es inventario real
+        </div>
+      )}
+      {avisoDemo && (
+        <div
+          role="status"
+          className="vidrio-fuerte aparece fixed bottom-24 left-1/2 z-[60] w-[min(92vw,26rem)] -translate-x-1/2 rounded-2xl px-4 py-3 text-center text-sm font-semibold"
+        >
+          En la demostración no se envía nada. Con tu número en Configuración, este botón abre
+          WhatsApp con el mensaje listo.
+        </div>
+      )}
       {/* Encabezado */}
       <header className="vidrio sticky top-0 z-30 !border-x-0 !border-t-0">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6">
@@ -227,7 +254,7 @@ export default function App() {
             </a>
             {numero && (
               <a
-                href={urlWhatsApp(numero, '¡Hola! Vi su catálogo y tengo una pregunta.')}
+                href={wa('¡Hola! Vi su catálogo y tengo una pregunta.')}
                 target="_blank"
                 rel="noreferrer"
                 className="vidrio-oscuro flex items-center gap-2 rounded-full px-5 py-3 font-semibold transition hover:-translate-y-0.5 hover:bg-white/20"
@@ -365,10 +392,7 @@ export default function App() {
             </p>
             {numero && (
               <a
-                href={urlWhatsApp(
-                  numero,
-                  `¡Hola! Busco: ${filtros.texto || 'un equipo'}. ¿Lo tienen?`
-                )}
+                href={wa(`¡Hola! Busco: ${filtros.texto || 'un equipo'}. ¿Lo tienen?`)}
                 target="_blank"
                 rel="noreferrer"
                 className="brillo mt-4 inline-flex rounded-full bg-naranja px-4 py-2 text-sm font-semibold text-white"
@@ -433,10 +457,7 @@ export default function App() {
                   </div>
                   {numero && (
                     <a
-                      href={urlWhatsApp(
-                        numero,
-                        `¡Hola! Quiero información del servicio: ${s.nombre}.`
-                      )}
+                      href={wa(`¡Hola! Quiero información del servicio: ${s.nombre}.`)}
                       target="_blank"
                       rel="noreferrer"
                       className="shrink-0 rounded-full bg-naranja/12 px-3 py-1.5 text-xs font-semibold text-naranja-oscuro transition hover:bg-naranja hover:text-white"
@@ -499,7 +520,7 @@ export default function App() {
       {/* Botón fijo de WhatsApp */}
       {numero && (
         <a
-          href={urlWhatsApp(numero, '¡Hola! Vi su catálogo.')}
+          href={wa('¡Hola! Vi su catálogo.')}
           target="_blank"
           rel="noreferrer"
           aria-label="WhatsApp"
@@ -572,7 +593,7 @@ export default function App() {
                 <div className="mt-6 flex flex-col gap-2 sm:flex-row">
                   {numero && (
                     <a
-                      href={urlWhatsApp(numero, mensajeProducto(abierto, enlaceDe(abierto)))}
+                      href={wa(mensajeProducto(abierto, enlaceDe(abierto)))}
                       target="_blank"
                       rel="noreferrer"
                       className="brillo flex flex-1 items-center justify-center gap-2 rounded-full bg-naranja px-4 py-3 font-semibold text-white shadow-lg shadow-naranja/30 transition hover:bg-naranja-oscuro"
@@ -689,7 +710,7 @@ export default function App() {
                 />
                 {numero ? (
                   <a
-                    href={urlWhatsApp(numero, mensajeCotizacion(renglones, comentario, enlaceDe))}
+                    href={wa(mensajeCotizacion(renglones, comentario, enlaceDe))}
                     target="_blank"
                     rel="noreferrer"
                     className="brillo flex w-full items-center justify-center gap-2 rounded-full bg-naranja px-4 py-3 font-semibold text-white shadow-lg shadow-naranja/30 transition hover:bg-naranja-oscuro"

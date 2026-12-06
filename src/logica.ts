@@ -176,3 +176,50 @@ export function mensajeProducto(p: Producto, enlace: string): string {
 export function urlWhatsApp(numero: string, mensaje: string): string {
   return `https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`
 }
+
+export const POR_PAGINA = 50
+
+export interface Pagina<T> {
+  items: T[]
+  /** 1, 2, 3… (ya ajustada si se pidió una que no existe). */
+  pagina: number
+  paginas: number
+  /** Posición del primero y del último que se ven (1-based); 0 si no hay. */
+  desde: number
+  hasta: number
+  total: number
+}
+
+/** Corta la lista en páginas. Si la página pedida ya no existe (se vendieron equipos), va a la última. */
+export function paginar<T>(lista: T[], pagina: number, porPagina = POR_PAGINA): Pagina<T> {
+  const total = lista.length
+  const paginas = Math.max(1, Math.ceil(total / porPagina))
+  const actual = Math.min(Math.max(1, Math.floor(pagina) || 1), paginas)
+  const inicio = (actual - 1) * porPagina
+  const items = lista.slice(inicio, inicio + porPagina)
+  return {
+    items,
+    pagina: actual,
+    paginas,
+    desde: total === 0 ? 0 : inicio + 1,
+    hasta: inicio + items.length,
+    total
+  }
+}
+
+/**
+ * Botones de página a mostrar: siempre la primera, la última y las vecinas de
+ * la actual; '…' donde se saltan. Ej.: 1 … 4 5 6 … 12.
+ */
+export function botonesPagina(actual: number, paginas: number): (number | '…')[] {
+  const set = new Set([1, paginas, actual - 1, actual, actual + 1])
+  const nums = [...set].filter((n) => n >= 1 && n <= paginas).sort((a, b) => a - b)
+  const res: (number | '…')[] = []
+  for (const n of nums) {
+    const previo = res[res.length - 1]
+    if (typeof previo === 'number' && n - previo === 2) res.push(previo + 1)
+    else if (typeof previo === 'number' && n - previo > 2) res.push('…')
+    res.push(n)
+  }
+  return res
+}

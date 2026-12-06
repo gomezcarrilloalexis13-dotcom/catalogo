@@ -28,6 +28,7 @@ import {
   mensajeProducto,
   nombreProducto,
   numeroWhatsApp,
+  paginar,
   urlWhatsApp,
   type Filtros,
   type Orden,
@@ -37,6 +38,7 @@ import {
   Disponibilidad,
   Etiqueta,
   ImagenProducto,
+  Paginacion,
   Precio,
   TarjetaProducto,
   iconoDe
@@ -70,6 +72,7 @@ export default function App() {
   const [verCotizacion, setVerCotizacion] = useState(false)
   const [comentario, setComentario] = useState('')
   const [ahora, setAhora] = useState(() => Date.now())
+  const [pagina, setPagina] = useState(1)
 
   useEffect(() => {
     const id = setInterval(() => setAhora(Date.now()), 5000)
@@ -93,6 +96,8 @@ export default function App() {
 
   const productos = catalogo?.productos ?? []
   const visibles = useMemo(() => filtrar(productos, filtros), [productos, filtros])
+  // De 50 en 50; si con la actualización en vivo ya no existe la página, va a la última.
+  const pag = paginar(visibles, pagina)
   const categorias = useMemo(() => conteo(productos, 'categoria'), [productos])
   const condiciones = useMemo(() => conteo(productos, 'condicion'), [productos])
   const marcas = useMemo(() => conteo(productos, 'marca'), [productos])
@@ -118,8 +123,16 @@ export default function App() {
     else await navigator.clipboard?.writeText(enlaceDe(p))
   }
 
-  const cambiar = <K extends keyof Filtros>(k: K, v: Filtros[K]): void =>
+  // Al buscar o filtrar se empieza en la primera página.
+  const cambiar = <K extends keyof Filtros>(k: K, v: Filtros[K]): void => {
     setFiltros((f) => ({ ...f, [k]: v }))
+    setPagina(1)
+  }
+
+  function irAPagina(n: number): void {
+    setPagina(n)
+    document.getElementById('productos')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
 
   return (
     <div className="min-h-screen">
@@ -352,8 +365,17 @@ export default function App() {
           </div>
         )}
 
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          {visibles.map((p, i) => (
+        {pag.total > 0 && (
+          <p className="mb-3 text-sm text-slate-500" aria-live="polite">
+            {pag.paginas > 1
+              ? `Mostrando ${pag.desde}–${pag.hasta} de ${pag.total} equipos · página ${pag.pagina} de ${pag.paginas}`
+              : `${pag.total} ${pag.total === 1 ? 'equipo' : 'equipos'}`}
+          </p>
+        )}
+
+        {/* La clave por página hace que las tarjetas vuelvan a entrar al cambiar de página. */}
+        <div key={pag.pagina} className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          {pag.items.map((p, i) => (
             <TarjetaProducto
               key={p.id}
               p={p}
@@ -364,6 +386,8 @@ export default function App() {
             />
           ))}
         </div>
+
+        <Paginacion pagina={pag.pagina} paginas={pag.paginas} onIr={irAPagina} />
 
         {/* Servicios */}
         {catalogo && catalogo.servicios.length > 0 && (

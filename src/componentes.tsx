@@ -1,5 +1,7 @@
 import {
   Cable,
+  ChevronLeft,
+  ChevronRight,
   Cpu,
   Gamepad2,
   Laptop,
@@ -12,7 +14,7 @@ import {
   type LucideIcon
 } from 'lucide-react'
 import { useState } from 'react'
-import { dinero, nombreProducto, type Producto } from './logica'
+import { botonesPagina, dinero, nombreProducto, type Producto } from './logica'
 
 const ICONOS: Record<string, LucideIcon> = {
   laptop: Laptop,
@@ -170,5 +172,69 @@ export function TarjetaProducto({
         </div>
       </div>
     </article>
+  )
+}
+
+/** Anterior · 1 … 4 5 6 … 12 · Siguiente (en celular: Anterior · 5 de 12 · Siguiente). */
+export function Paginacion({
+  pagina,
+  paginas,
+  onIr
+}: {
+  pagina: number
+  paginas: number
+  onIr: (n: number) => void
+}) {
+  if (paginas <= 1) return null
+  const flecha =
+    'vidrio flex h-10 items-center gap-1 rounded-full px-3 text-sm font-semibold transition hover:-translate-y-0.5 disabled:pointer-events-none disabled:opacity-40'
+  return (
+    <nav aria-label="Páginas" className="mt-8 flex items-center justify-center gap-1.5">
+      <button
+        type="button"
+        onClick={() => onIr(pagina - 1)}
+        disabled={pagina === 1}
+        className={flecha}
+      >
+        <ChevronLeft className="h-4 w-4" />
+        <span className="hidden sm:inline">Anterior</span>
+      </button>
+      <span className="px-2 text-sm font-semibold sm:hidden">
+        {pagina} de {paginas}
+      </span>
+      <div className="hidden items-center gap-1.5 sm:flex">
+        {botonesPagina(pagina, paginas).map((n, i) =>
+          n === '…' ? (
+            <span key={`s${i}`} className="w-6 text-center text-slate-400">
+              …
+            </span>
+          ) : (
+            <button
+              key={n}
+              type="button"
+              onClick={() => onIr(n)}
+              aria-current={n === pagina ? 'page' : undefined}
+              aria-label={`Página ${n}`}
+              className={`h-10 min-w-10 rounded-full px-3 text-sm font-bold transition ${
+                n === pagina
+                  ? 'bg-marino text-white shadow-lg shadow-marino/25'
+                  : 'vidrio hover:-translate-y-0.5'
+              }`}
+            >
+              {n}
+            </button>
+          )
+        )}
+      </div>
+      <button
+        type="button"
+        onClick={() => onIr(pagina + 1)}
+        disabled={pagina === paginas}
+        className={flecha}
+      >
+        <span className="hidden sm:inline">Siguiente</span>
+        <ChevronRight className="h-4 w-4" />
+      </button>
+    </nav>
   )
 }

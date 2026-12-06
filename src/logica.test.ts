@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  botonesPagina,
   conteo,
   especificaciones,
   filtrar,
@@ -7,6 +8,7 @@ import {
   mensajeCotizacion,
   nombreProducto,
   numeroWhatsApp,
+  paginar,
   type Producto
 } from './logica'
 
@@ -117,5 +119,25 @@ describe('catálogo: lógica', () => {
       enlace
     )
     expect(sin).not.toContain('Total')
+  })
+
+  it('reparte en páginas de 50 y ajusta una página que ya no existe', () => {
+    const lista = Array.from({ length: 254 }, (_, i) => i + 1)
+    const p1 = paginar(lista, 1)
+    expect([p1.items.length, p1.paginas, p1.desde, p1.hasta]).toEqual([50, 6, 1, 50])
+    const ult = paginar(lista, 6)
+    expect([ult.items.length, ult.desde, ult.hasta, ult.items[0]]).toEqual([4, 251, 254, 251])
+    expect(paginar(lista, 99).pagina).toBe(6)
+    expect(paginar(lista, 0).pagina).toBe(1)
+    const vacia = paginar([], 3)
+    expect([vacia.pagina, vacia.paginas, vacia.desde, vacia.hasta]).toEqual([1, 1, 0, 0])
+  })
+
+  it('botones de página con saltos', () => {
+    expect(botonesPagina(1, 1)).toEqual([1])
+    expect(botonesPagina(1, 6)).toEqual([1, 2, '…', 6])
+    expect(botonesPagina(3, 6)).toEqual([1, 2, 3, 4, 5, 6])
+    expect(botonesPagina(5, 12)).toEqual([1, '…', 4, 5, 6, '…', 12])
+    expect(botonesPagina(6, 6)).toEqual([1, '…', 5, 6])
   })
 })

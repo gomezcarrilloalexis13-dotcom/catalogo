@@ -38,22 +38,21 @@ export function iconoDe(categoria: string | null): LucideIcon {
 export function ImagenProducto({ p, grande = false }: { p: Producto; grande?: boolean }) {
   const Icono = iconoDe(p.categoria)
   const [fallo, setFallo] = useState(false)
-  const [cargada, setCargada] = useState(false)
   const conFoto = Boolean(p.foto) && !fallo
   const forma = grande ? 'aspect-[4/3] rounded-2xl' : 'aspect-[4/3]'
   if (conFoto) {
     return (
       <div className={`relative overflow-hidden bg-white ${forma}`}>
-        {!cargada && <div className="absolute inset-0 animate-pulse bg-marino/6" />}
+        {/* Detrás de la foto mientras baja; la foto siempre es visible (no depende de
+            que el navegador avise que cargó: en algunos se quedaba invisible). */}
+        <div className="absolute inset-0 animate-pulse bg-marino/6" />
         <img
           src={p.foto!}
           alt={nombreProducto(p)}
           loading={grande ? 'eager' : 'lazy'}
           decoding="async"
-          onLoad={() => setCargada(true)}
           onError={() => setFallo(true)}
-          data-cargada={cargada || undefined}
-          className={`foto h-full w-full ${grande ? 'object-contain' : 'object-cover group-hover:scale-[1.06]'}`}
+          className={`foto relative h-full w-full ${grande ? 'object-contain' : 'object-cover group-hover:scale-[1.06]'}`}
         />
       </div>
     )

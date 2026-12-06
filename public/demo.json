@@ -24,7 +24,7 @@
     "Cargador original"
    ],
    "alta": "2026-12-06T12:00:00.000Z",
-   "foto": "./demo/laptop-1.svg"
+   "foto": "./demo/laptop-1.svg?v=2"
   },
   {
    "id": "demo-02",
@@ -44,7 +44,7 @@
     "Cargador USB-C"
    ],
    "alta": "2026-12-06T05:00:00.000Z",
-   "foto": "./demo/laptop-2.svg"
+   "foto": "./demo/laptop-2.svg?v=2"
   },
   {
    "id": "demo-03",
@@ -65,7 +65,7 @@
     "caja"
    ],
    "alta": "2026-12-05T22:00:00.000Z",
-   "foto": "./demo/laptop-3.svg"
+   "foto": "./demo/laptop-3.svg?v=2"
   },
   {
    "id": "demo-04",
@@ -85,7 +85,7 @@
     "Cargador"
    ],
    "alta": "2026-12-05T15:00:00.000Z",
-   "foto": "./demo/laptop-4.svg"
+   "foto": "./demo/laptop-4.svg?v=2"
   },
   {
    "id": "demo-05",
@@ -105,7 +105,7 @@
     "Cargador USB-C"
    ],
    "alta": "2026-12-05T08:00:00.000Z",
-   "foto": "./demo/laptop-1.svg"
+   "foto": "./demo/laptop-1.svg?v=2"
   },
   {
    "id": "demo-06",
@@ -126,7 +126,7 @@
     "caja"
    ],
    "alta": "2026-12-05T01:00:00.000Z",
-   "foto": "./demo/laptop-2.svg"
+   "foto": "./demo/laptop-2.svg?v=2"
   },
   {
    "id": "demo-07",
@@ -146,7 +146,7 @@
     "Cargador USB-C"
    ],
    "alta": "2026-12-04T18:00:00.000Z",
-   "foto": "./demo/laptop-3.svg"
+   "foto": "./demo/laptop-3.svg?v=2"
   },
   {
    "id": "demo-08",
@@ -166,7 +166,7 @@
     "Cargador"
    ],
    "alta": "2026-12-04T11:00:00.000Z",
-   "foto": "./demo/laptop-4.svg"
+   "foto": "./demo/laptop-4.svg?v=2"
   },
   {
    "id": "demo-09",
@@ -186,7 +186,7 @@
     "Cargador"
    ],
    "alta": "2026-12-04T04:00:00.000Z",
-   "foto": "./demo/laptop-1.svg"
+   "foto": "./demo/laptop-1.svg?v=2"
   },
   {
    "id": "demo-10",
@@ -207,7 +207,7 @@
     "caja"
    ],
    "alta": "2026-12-03T21:00:00.000Z",
-   "foto": "./demo/laptop-2.svg"
+   "foto": "./demo/laptop-2.svg?v=2"
   },
   {
    "id": "demo-11",
@@ -228,7 +228,7 @@
     "caja"
    ],
    "alta": "2026-12-03T14:00:00.000Z",
-   "foto": "./demo/laptop-3.svg"
+   "foto": "./demo/laptop-3.svg?v=2"
   },
   {
    "id": "demo-12",
@@ -248,7 +248,7 @@
     "Cargador USB-C"
    ],
    "alta": "2026-12-03T07:00:00.000Z",
-   "foto": "./demo/laptop-4.svg"
+   "foto": "./demo/laptop-4.svg?v=2"
   },
   {
    "id": "demo-13",
@@ -268,7 +268,7 @@
     "Cargador USB-C"
    ],
    "alta": "2026-12-03T00:00:00.000Z",
-   "foto": "./demo/laptop-1.svg"
+   "foto": "./demo/laptop-1.svg?v=2"
   },
   {
    "id": "demo-14",
@@ -288,7 +288,7 @@
     "Cargador"
    ],
    "alta": "2026-12-02T17:00:00.000Z",
-   "foto": "./demo/laptop-2.svg"
+   "foto": "./demo/laptop-2.svg?v=2"
   },
   {
    "id": "demo-15",
@@ -309,7 +309,7 @@
     "caja"
    ],
    "alta": "2026-12-02T10:00:00.000Z",
-   "foto": "./demo/laptop-3.svg"
+   "foto": "./demo/laptop-3.svg?v=2"
   },
   {
    "id": "demo-16",
@@ -330,7 +330,7 @@
     "caja"
    ],
    "alta": "2026-12-02T03:00:00.000Z",
-   "foto": "./demo/laptop-4.svg"
+   "foto": "./demo/laptop-4.svg?v=2"
   },
   {
    "id": "demo-17",
@@ -351,7 +351,7 @@
     "caja"
    ],
    "alta": "2026-12-01T20:00:00.000Z",
-   "foto": "./demo/laptop-1.svg"
+   "foto": "./demo/laptop-1.svg?v=2"
   },
   {
    "id": "demo-18",
@@ -371,7 +371,7 @@
     "Cargador"
    ],
    "alta": "2026-12-01T13:00:00.000Z",
-   "foto": "./demo/laptop-2.svg"
+   "foto": "./demo/laptop-2.svg?v=2"
   },
   {
    "id": "demo-19",
@@ -411,7 +411,7 @@
     "Cargador"
    ],
    "alta": "2026-11-30T23:00:00.000Z",
-   "foto": "./demo/laptop-3.svg"
+   "foto": "./demo/laptop-3.svg?v=2"
   },
   {
    "id": "demo-21",
@@ -431,7 +431,7 @@
     "Cargador"
    ],
    "alta": "2026-11-30T16:00:00.000Z",
-   "foto": "./demo/escritorio-1.svg"
+   "foto": "./demo/escritorio-1.svg?v=2"
   },
   {
    "id": "demo-22",
@@ -451,7 +451,7 @@
     "Cable de corriente"
    ],
    "alta": "2026-11-30T09:00:00.000Z",
-   "foto": "./demo/escritorio-2.svg"
+   "foto": "./demo/escritorio-2.svg?v=2"
   },
   {
    "id": "demo-23",
@@ -471,7 +471,7 @@
     "Cargador"
    ],
    "alta": "2026-11-30T02:00:00.000Z",
-   "foto": "./demo/escritorio-3.svg"
+   "foto": "./demo/escritorio-3.svg?v=2"
   },
   {
    "id": "demo-24",
@@ -491,7 +491,7 @@
     "Cable de corriente"
    ],
    "alta": "2026-11-29T19:00:00.000Z",
-   "foto": "./demo/escritorio-4.svg"
+   "foto": "./demo/escritorio-4.svg?v=2"
   },
   {
    "id": "demo-25",
@@ -511,7 +511,7 @@
     "Teclado y mouse"
    ],
    "alta": "2026-11-29T12:00:00.000Z",
-   "foto": "./demo/escritorio-1.svg"
+   "foto": "./demo/escritorio-1.svg?v=2"
   },
   {
    "id": "demo-26",
@@ -532,7 +532,7 @@
     "caja"
    ],
    "alta": "2026-11-29T05:00:00.000Z",
-   "foto": "./demo/escritorio-2.svg"
+   "foto": "./demo/escritorio-2.svg?v=2"
   },
   {
    "id": "demo-27",
@@ -552,7 +552,7 @@
     "Cable HDMI"
    ],
    "alta": "2026-11-28T22:00:00.000Z",
-   "foto": "./demo/monitor-1.svg"
+   "foto": "./demo/monitor-1.svg?v=2"
   },
   {
    "id": "demo-28",
@@ -572,7 +572,7 @@
     "Cable DisplayPort"
    ],
    "alta": "2026-11-28T15:00:00.000Z",
-   "foto": "./demo/monitor-2.svg"
+   "foto": "./demo/monitor-2.svg?v=2"
   },
   {
    "id": "demo-29",
@@ -592,7 +592,7 @@
     "Cable de corriente"
    ],
    "alta": "2026-11-28T08:00:00.000Z",
-   "foto": "./demo/monitor-3.svg"
+   "foto": "./demo/monitor-3.svg?v=2"
   },
   {
    "id": "demo-30",
@@ -610,7 +610,7 @@
    "color": "Negro",
    "accesorios": [],
    "alta": "2026-11-28T01:00:00.000Z",
-   "foto": "./demo/monitor-4.svg"
+   "foto": "./demo/monitor-4.svg?v=2"
   },
   {
    "id": "demo-31",
@@ -630,7 +630,7 @@
     "Cable"
    ],
    "alta": "2026-11-27T18:00:00.000Z",
-   "foto": "./demo/celular-1.svg"
+   "foto": "./demo/celular-1.svg?v=2"
   },
   {
    "id": "demo-32",
@@ -650,7 +650,7 @@
     "Cable"
    ],
    "alta": "2026-11-27T11:00:00.000Z",
-   "foto": "./demo/celular-2.svg"
+   "foto": "./demo/celular-2.svg?v=2"
   },
   {
    "id": "demo-33",
@@ -671,7 +671,7 @@
     "caja"
    ],
    "alta": "2026-11-27T04:00:00.000Z",
-   "foto": "./demo/celular-3.svg"
+   "foto": "./demo/celular-3.svg?v=2"
   },
   {
    "id": "demo-34",
@@ -691,7 +691,7 @@
     "Cable"
    ],
    "alta": "2026-11-26T21:00:00.000Z",
-   "foto": "./demo/celular-4.svg"
+   "foto": "./demo/celular-4.svg?v=2"
   },
   {
    "id": "demo-35",
@@ -712,7 +712,7 @@
     "caja"
    ],
    "alta": "2026-11-26T14:00:00.000Z",
-   "foto": "./demo/celular-1.svg"
+   "foto": "./demo/celular-1.svg?v=2"
   },
   {
    "id": "demo-36",
@@ -733,7 +733,7 @@
     "caja"
    ],
    "alta": "2026-11-26T07:00:00.000Z",
-   "foto": "./demo/celular-2.svg"
+   "foto": "./demo/celular-2.svg?v=2"
   },
   {
    "id": "demo-37",
@@ -753,7 +753,7 @@
     "Cable"
    ],
    "alta": "2026-11-26T00:00:00.000Z",
-   "foto": "./demo/tablet-1.svg"
+   "foto": "./demo/tablet-1.svg?v=2"
   },
   {
    "id": "demo-38",
@@ -774,7 +774,7 @@
     "caja"
    ],
    "alta": "2026-11-25T17:00:00.000Z",
-   "foto": "./demo/tablet-2.svg"
+   "foto": "./demo/tablet-2.svg?v=2"
   },
   {
    "id": "demo-39",
@@ -795,7 +795,7 @@
     "caja"
    ],
    "alta": "2026-11-25T10:00:00.000Z",
-   "foto": "./demo/tablet-3.svg"
+   "foto": "./demo/tablet-3.svg?v=2"
   },
   {
    "id": "demo-40",
@@ -813,7 +813,7 @@
    "color": "Negro",
    "accesorios": [],
    "alta": "2026-11-25T03:00:00.000Z",
-   "foto": "./demo/accesorio-1.svg"
+   "foto": "./demo/accesorio-1.svg?v=2"
   },
   {
    "id": "demo-41",
@@ -833,7 +833,7 @@
     "Receptor USB"
    ],
    "alta": "2026-11-24T20:00:00.000Z",
-   "foto": "./demo/accesorio-2.svg"
+   "foto": "./demo/accesorio-2.svg?v=2"
   },
   {
    "id": "demo-42",
@@ -853,7 +853,7 @@
     "Cable USB-C"
    ],
    "alta": "2026-11-24T13:00:00.000Z",
-   "foto": "./demo/accesorio-3.svg"
+   "foto": "./demo/accesorio-3.svg?v=2"
   },
   {
    "id": "demo-43",
@@ -871,7 +871,7 @@
    "color": "Negro",
    "accesorios": [],
    "alta": "2026-11-24T06:00:00.000Z",
-   "foto": "./demo/teclado-1.svg"
+   "foto": "./demo/teclado-1.svg?v=2"
   },
   {
    "id": "demo-44",
@@ -889,7 +889,7 @@
    "color": "Negro",
    "accesorios": [],
    "alta": "2026-11-23T23:00:00.000Z",
-   "foto": "./demo/teclado-2.svg"
+   "foto": "./demo/teclado-2.svg?v=2"
   },
   {
    "id": "demo-45",
@@ -909,7 +909,7 @@
     "Receptor USB"
    ],
    "alta": "2026-11-23T16:00:00.000Z",
-   "foto": "./demo/teclado-3.svg"
+   "foto": "./demo/teclado-3.svg?v=2"
   },
   {
    "id": "demo-46",
@@ -929,7 +929,7 @@
     "Cable USB-C"
    ],
    "alta": "2026-11-23T09:00:00.000Z",
-   "foto": "./demo/audifonos-1.svg"
+   "foto": "./demo/audifonos-1.svg?v=2"
   },
   {
    "id": "demo-47",
@@ -947,7 +947,7 @@
    "color": "Negro",
    "accesorios": [],
    "alta": "2026-11-23T02:00:00.000Z",
-   "foto": "./demo/audifonos-2.svg"
+   "foto": "./demo/audifonos-2.svg?v=2"
   },
   {
    "id": "demo-48",
@@ -967,7 +967,7 @@
     "Cable USB-C"
    ],
    "alta": "2026-11-22T19:00:00.000Z",
-   "foto": "./demo/audifonos-3.svg"
+   "foto": "./demo/audifonos-3.svg?v=2"
   },
   {
    "id": "demo-49",
@@ -1075,7 +1075,7 @@
    "color": "Negro",
    "accesorios": [],
    "alta": "2026-11-21T01:00:00.000Z",
-   "foto": "./demo/accesorio-4.svg"
+   "foto": "./demo/accesorio-4.svg?v=2"
   },
   {
    "id": "demo-55",
@@ -1095,7 +1095,7 @@
     "Cartuchos de inicio"
    ],
    "alta": "2026-11-20T18:00:00.000Z",
-   "foto": "./demo/impresora-1.svg"
+   "foto": "./demo/impresora-1.svg?v=2"
   },
   {
    "id": "demo-56",
@@ -1115,7 +1115,7 @@
     "Botellas de tinta"
    ],
    "alta": "2026-11-20T11:00:00.000Z",
-   "foto": "./demo/impresora-2.svg"
+   "foto": "./demo/impresora-2.svg?v=2"
   },
   {
    "id": "demo-57",
@@ -1135,7 +1135,7 @@
     "Tóner de inicio"
    ],
    "alta": "2026-11-20T04:00:00.000Z",
-   "foto": "./demo/impresora-3.svg"
+   "foto": "./demo/impresora-3.svg?v=2"
   },
   {
    "id": "demo-58",
@@ -1153,7 +1153,7 @@
    "color": "Negro",
    "accesorios": [],
    "alta": "2026-11-19T21:00:00.000Z",
-   "foto": "./demo/impresora-4.svg"
+   "foto": "./demo/impresora-4.svg?v=2"
   },
   {
    "id": "demo-59",
@@ -1174,7 +1174,7 @@
     "caja"
    ],
    "alta": "2026-11-19T14:00:00.000Z",
-   "foto": "./demo/laptop-4.svg"
+   "foto": "./demo/laptop-4.svg?v=2"
   },
   {
    "id": "demo-60",
@@ -1194,7 +1194,7 @@
     "Cargador"
    ],
    "alta": "2026-11-19T07:00:00.000Z",
-   "foto": "./demo/laptop-1.svg"
+   "foto": "./demo/laptop-1.svg?v=2"
   }
  ],
  "servicios": [

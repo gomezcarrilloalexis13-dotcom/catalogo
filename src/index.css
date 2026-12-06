@@ -174,15 +174,11 @@ body::before {
   animation: flota 20s ease-in-out infinite reverse;
 }
 
-/* La foto aparece suave cuando termina de bajar. */
+/* Acercamiento suave al pasar el mouse. */
 .foto {
-  opacity: 0;
   transition:
-    opacity 400ms ease,
+    scale 500ms cubic-bezier(0.16, 1, 0.3, 1),
     transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-.foto[data-cargada] {
-  opacity: 1;
 }
 
 @keyframes nuevo {

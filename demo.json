@@ -1,0 +1,166 @@
+{
+ "negocio": {
+  "nombre": "Soluciones en tu Negocio",
+  "telefono": "686 000 0000",
+  "domicilio": "Dirección de ejemplo",
+  "correo": ""
+ },
+ "productos": [
+  {
+   "id": "d1",
+   "marca": "Lenovo",
+   "modelo": "ThinkPad T480",
+   "categoria": "Laptop",
+   "condicion": "Usado",
+   "sku": null,
+   "precio": 6500,
+   "piezas": 1,
+   "procesador": "Intel Core i5-8250U",
+   "memoriaRAM": "8 GB DDR4",
+   "almacenamiento": "256 GB SSD",
+   "gpu": null,
+   "color": null,
+   "accesorios": [
+    "Cargador original"
+   ],
+   "alta": "2026-12-03T10:00:00Z"
+  },
+  {
+   "id": "d2",
+   "marca": "Apple",
+   "modelo": "MacBook Air M1",
+   "categoria": "Laptop",
+   "condicion": "Reacondicionado",
+   "sku": null,
+   "precio": 12900,
+   "piezas": 2,
+   "procesador": "Apple M1",
+   "memoriaRAM": "8 GB",
+   "almacenamiento": "256 GB SSD",
+   "gpu": null,
+   "color": "Gris espacial",
+   "accesorios": [],
+   "alta": "2026-12-03T10:00:00Z"
+  },
+  {
+   "id": "d3",
+   "marca": "Dell",
+   "modelo": "Latitude 5490",
+   "categoria": "Laptop",
+   "condicion": "Usado",
+   "sku": null,
+   "precio": 5900,
+   "piezas": 3,
+   "procesador": "Intel Core i5-8350U",
+   "memoriaRAM": "16 GB DDR4",
+   "almacenamiento": "512 GB SSD",
+   "gpu": null,
+   "color": null,
+   "accesorios": [],
+   "alta": "2026-12-03T10:00:00Z"
+  },
+  {
+   "id": "d4",
+   "marca": "HP",
+   "modelo": "EliteDesk 800 G4 Mini",
+   "categoria": "Computadora de escritorio",
+   "condicion": "Usado",
+   "sku": null,
+   "precio": 4800,
+   "piezas": 4,
+   "procesador": "Intel Core i5-8500T",
+   "memoriaRAM": "8 GB DDR4",
+   "almacenamiento": "256 GB SSD",
+   "gpu": null,
+   "color": null,
+   "accesorios": [],
+   "alta": "2026-12-03T10:00:00Z"
+  },
+  {
+   "id": "d5",
+   "marca": "Apple",
+   "modelo": "iPhone 13 128 GB",
+   "categoria": "Celular",
+   "condicion": "Reacondicionado",
+   "sku": null,
+   "precio": 11500,
+   "piezas": 1,
+   "procesador": null,
+   "memoriaRAM": null,
+   "almacenamiento": null,
+   "gpu": null,
+   "color": "Azul",
+   "accesorios": [],
+   "alta": "2026-12-03T10:00:00Z"
+  },
+  {
+   "id": "d6",
+   "marca": "Steren",
+   "modelo": "Cable HDMI 2 m",
+   "categoria": "Accesorio",
+   "condicion": "Nuevo",
+   "sku": "7501031311309",
+   "precio": 120,
+   "piezas": 12,
+   "procesador": null,
+   "memoriaRAM": null,
+   "almacenamiento": null,
+   "gpu": null,
+   "color": null,
+   "accesorios": [],
+   "alta": "2026-12-03T10:00:00Z"
+  },
+  {
+   "id": "d7",
+   "marca": "Logitech",
+   "modelo": "Mouse M90",
+   "categoria": "Accesorio",
+   "condicion": "Nuevo",
+   "sku": null,
+   "precio": 199,
+   "piezas": 6,
+   "procesador": null,
+   "memoriaRAM": null,
+   "almacenamiento": null,
+   "gpu": null,
+   "color": null,
+   "accesorios": [],
+   "alta": "2026-12-03T10:00:00Z"
+  },
+  {
+   "id": "d8",
+   "marca": "Samsung",
+   "modelo": "Monitor 24\" FHD",
+   "categoria": "Monitor",
+   "condicion": "Nuevo",
+   "sku": null,
+   "precio": null,
+   "piezas": 2,
+   "procesador": null,
+   "memoriaRAM": null,
+   "almacenamiento": null,
+   "gpu": null,
+   "color": null,
+   "accesorios": [],
+   "alta": "2026-12-03T10:00:00Z"
+  }
+ ],
+ "servicios": [
+  {
+   "id": "s1",
+   "nombre": "Diagnóstico",
+   "precio": null
+  },
+  {
+   "id": "s2",
+   "nombre": "Mantenimiento preventivo",
+   "precio": 450
+  },
+  {
+   "id": "s3",
+   "nombre": "Cambio de pasta térmica",
+   "precio": 350
+  }
+ ],
+ "version": "demo"
+}

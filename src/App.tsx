@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   BadgeCheck,
   CreditCard,
@@ -129,10 +129,24 @@ export default function App() {
     setPagina(1)
   }
 
+  // Al cambiar de página se sube al inicio de la lista DESPUÉS de dibujar la
+  // nueva (antes de dibujar, el navegador cancelaba el desplazamiento o lo
+  // regresaba para dejar a la vista el botón tocado, y quedaba hasta abajo).
+  const subirAlCambiar = useRef(false)
   function irAPagina(n: number): void {
+    subirAlCambiar.current = true
+    ;(document.activeElement as HTMLElement | null)?.blur()
     setPagina(n)
-    document.getElementById('productos')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
+  useLayoutEffect(() => {
+    if (!subirAlCambiar.current) return
+    subirAlCambiar.current = false
+    const inicio = document.getElementById('inicio-lista')
+    if (!inicio) return
+    const encabezado = document.querySelector('header')?.getBoundingClientRect().height ?? 0
+    const destino = inicio.getBoundingClientRect().top + window.scrollY - encabezado - 12
+    window.scrollTo({ top: Math.max(0, destino), behavior: 'instant' })
+  }, [pag.pagina])
 
   return (
     <div className="min-h-screen">
@@ -366,7 +380,7 @@ export default function App() {
         )}
 
         {pag.total > 0 && (
-          <p className="mb-3 text-sm text-slate-500" aria-live="polite">
+          <p id="inicio-lista" className="mb-3 text-sm text-slate-500" aria-live="polite">
             {pag.paginas > 1
               ? `Mostrando ${pag.desde}–${pag.hasta} de ${pag.total} equipos · página ${pag.pagina} de ${pag.paginas}`
               : `${pag.total} ${pag.total === 1 ? 'equipo' : 'equipos'}`}

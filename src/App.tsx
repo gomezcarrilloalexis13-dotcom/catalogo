@@ -1,0 +1,680 @@
+import { useEffect, useMemo, useState } from 'react'
+import {
+  BadgeCheck,
+  CreditCard,
+  FileText,
+  MapPin,
+  Mail,
+  MessageCircle,
+  Minus,
+  Phone,
+  Plus,
+  Search,
+  Share2,
+  ShieldCheck,
+  ShoppingBag,
+  Trash2,
+  Wrench,
+  X
+} from 'lucide-react'
+import { useCatalogo } from './useCatalogo'
+import {
+  conteo,
+  dinero,
+  especificaciones,
+  filtrar,
+  filtrosVacios,
+  mensajeCotizacion,
+  mensajeProducto,
+  nombreProducto,
+  numeroWhatsApp,
+  urlWhatsApp,
+  type Filtros,
+  type Orden,
+  type Producto
+} from './logica'
+import {
+  Disponibilidad,
+  Etiqueta,
+  ImagenProducto,
+  Precio,
+  TarjetaProducto,
+  iconoDe
+} from './componentes'
+
+const LEMA = '¡Nuestro orgullo es tu confianza!'
+
+function enlaceDe(p: Producto): string {
+  return `${location.origin}${location.pathname}#/p/${encodeURIComponent(p.id)}`
+}
+
+function leerCotizacion(): Record<string, number> {
+  try {
+    return JSON.parse(localStorage.getItem('catalogo.cotizacion') ?? '{}') as Record<string, number>
+  } catch {
+    return {}
+  }
+}
+
+function hace(fecha: Date | null, ahora: number): string {
+  if (!fecha) return ''
+  const s = Math.max(0, Math.round((ahora - fecha.getTime()) / 1000))
+  return s < 5 ? 'ahora' : s < 60 ? `hace ${s} s` : `hace ${Math.round(s / 60)} min`
+}
+
+export default function App() {
+  const { catalogo, error, revisado, nuevos } = useCatalogo()
+  const [filtros, setFiltros] = useState<Filtros>(filtrosVacios)
+  const [abiertoId, setAbiertoId] = useState<string | null>(() => idDelHash())
+  const [cotizacion, setCotizacion] = useState<Record<string, number>>(leerCotizacion)
+  const [verCotizacion, setVerCotizacion] = useState(false)
+  const [comentario, setComentario] = useState('')
+  const [ahora, setAhora] = useState(() => Date.now())
+
+  useEffect(() => {
+    const id = setInterval(() => setAhora(Date.now()), 5000)
+    return () => clearInterval(id)
+  }, [])
+  useEffect(() => {
+    const alCambiar = (): void => setAbiertoId(idDelHash())
+    window.addEventListener('hashchange', alCambiar)
+    return () => window.removeEventListener('hashchange', alCambiar)
+  }, [])
+  useEffect(() => {
+    try {
+      localStorage.setItem('catalogo.cotizacion', JSON.stringify(cotizacion))
+    } catch {
+      /* sin almacenamiento: la cotización vive solo en esta visita */
+    }
+  }, [cotizacion])
+  useEffect(() => {
+    if (catalogo) document.title = `Catálogo · ${catalogo.negocio.nombre}`
+  }, [catalogo])
+
+  const productos = catalogo?.productos ?? []
+  const visibles = useMemo(() => filtrar(productos, filtros), [productos, filtros])
+  const categorias = useMemo(() => conteo(productos, 'categoria'), [productos])
+  const condiciones = useMemo(() => conteo(productos, 'condicion'), [productos])
+  const marcas = useMemo(() => conteo(productos, 'marca'), [productos])
+  const abierto = productos.find((p) => p.id === abiertoId) ?? null
+  const numero = numeroWhatsApp(catalogo?.negocio.telefono ?? '')
+  const renglones = Object.entries(cotizacion)
+    .map(([id, cantidad]) => ({ producto: productos.find((p) => p.id === id), cantidad }))
+    .filter((r): r is { producto: Producto; cantidad: number } => r.producto !== undefined)
+  const enCotizacion = renglones.reduce((a, r) => a + r.cantidad, 0)
+
+  function agregar(p: Producto): void {
+    setCotizacion((c) => ({ ...c, [p.id]: Math.min(p.piezas, (c[p.id] ?? 0) + 1) }))
+    setVerCotizacion(true)
+  }
+
+  function abrir(p: Producto | null): void {
+    location.hash = p ? `#/p/${encodeURIComponent(p.id)}` : ''
+  }
+
+  async function compartir(p: Producto): Promise<void> {
+    const datos = { title: nombreProducto(p), text: mensajeProducto(p, ''), url: enlaceDe(p) }
+    if (navigator.share) await navigator.share(datos).catch(() => undefined)
+    else await navigator.clipboard?.writeText(enlaceDe(p))
+  }
+
+  const cambiar = <K extends keyof Filtros>(k: K, v: Filtros[K]): void =>
+    setFiltros((f) => ({ ...f, [k]: v }))
+
+  return (
+    <div className="min-h-screen">
+      {/* Encabezado */}
+      <header className="sticky top-0 z-30 border-b border-marino/8 bg-white/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6">
+          <a href="#" onClick={() => abrir(null)} className="shrink-0">
+            <img
+              src="./logo.png"
+              alt={catalogo?.negocio.nombre ?? 'Soluciones en tu Negocio'}
+              className="h-9 w-auto sm:h-11"
+            />
+          </a>
+          <label className="relative ml-auto hidden max-w-md flex-1 md:block">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input
+              type="search"
+              value={filtros.texto}
+              onChange={(e) => cambiar('texto', e.target.value)}
+              placeholder="Buscar: laptop i5, 16 GB, iPhone…"
+              aria-label="Buscar productos"
+              className="w-full rounded-full border border-marino/12 bg-fondo py-2.5 pl-9 pr-4 text-sm outline-none transition focus:border-acero focus:ring-2 focus:ring-acero/25"
+            />
+          </label>
+          <button
+            type="button"
+            onClick={() => setVerCotizacion(true)}
+            className="relative ml-auto flex md:ml-0 items-center gap-2 rounded-full bg-marino px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-marino-profundo"
+          >
+            <ShoppingBag className="h-4 w-4" />
+            <span className="hidden sm:inline">Cotización</span>
+            {enCotizacion > 0 && (
+              <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-naranja px-1 text-xs font-bold">
+                {enCotizacion}
+              </span>
+            )}
+          </button>
+        </div>
+        <div className="px-4 pb-3 md:hidden">
+          <label className="relative block">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input
+              type="search"
+              value={filtros.texto}
+              onChange={(e) => cambiar('texto', e.target.value)}
+              placeholder="Buscar productos"
+              aria-label="Buscar productos"
+              className="w-full rounded-full border border-marino/12 bg-fondo py-2.5 pl-9 pr-4 text-sm outline-none focus:border-acero"
+            />
+          </label>
+        </div>
+      </header>
+
+      {/* Portada */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-marino via-marino to-acero text-white">
+        <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-naranja/25 blur-3xl" />
+        <div className="absolute -bottom-32 left-1/3 h-72 w-72 rounded-full bg-acero/40 blur-3xl" />
+        <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
+          <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold tracking-wide">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+            </span>
+            Inventario en vivo{revisado ? ` · actualizado ${hace(revisado, ahora)}` : ''}
+          </p>
+          <h1 className="max-w-2xl font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">
+            Tecnología lista para ti, <span className="text-naranja">hoy mismo</span>.
+          </h1>
+          <p className="mt-3 max-w-xl text-base text-white/80 sm:text-lg">
+            Laptops, computadoras, accesorios y servicio técnico. {LEMA}
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <a
+              href="#productos"
+              className="rounded-full bg-naranja px-5 py-3 font-semibold shadow-lg shadow-naranja/30 transition hover:bg-naranja-oscuro"
+            >
+              Ver {productos.length > 0 ? `${productos.length} equipos` : 'equipos'}
+            </a>
+            {numero && (
+              <a
+                href={urlWhatsApp(numero, '¡Hola! Vi su catálogo y tengo una pregunta.')}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-2 rounded-full bg-white/10 px-5 py-3 font-semibold ring-1 ring-white/25 transition hover:bg-white/20"
+              >
+                <MessageCircle className="h-4 w-4" /> Escríbenos
+              </a>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Beneficios (lo que la tienda hace de verdad) */}
+      <section className="mx-auto grid max-w-7xl grid-cols-2 gap-3 px-4 py-6 sm:px-6 md:grid-cols-4">
+        {[
+          [ShieldCheck, 'Garantía por escrito', 'En cada venta, en tu nota'],
+          [CreditCard, 'Efectivo, tarjeta o transferencia', 'O combinados'],
+          [BadgeCheck, 'Apartado con anticipo', 'Llévatelo al liquidar'],
+          [Wrench, 'Servicio técnico', 'Diagnóstico y reparación']
+        ].map(([Icono, titulo, texto]) => {
+          const I = Icono as typeof ShieldCheck
+          return (
+            <div
+              key={titulo as string}
+              className="flex items-start gap-3 rounded-2xl bg-white p-4 ring-1 ring-marino/8"
+            >
+              <I className="mt-0.5 h-5 w-5 shrink-0 text-naranja" />
+              <div>
+                <p className="text-sm font-bold">{titulo as string}</p>
+                <p className="text-xs text-slate-500">{texto as string}</p>
+              </div>
+            </div>
+          )
+        })}
+      </section>
+
+      <main id="productos" className="mx-auto max-w-7xl scroll-mt-28 px-4 pb-16 sm:px-6">
+        {/* Categorías */}
+        {categorias.length > 0 && (
+          <div className="mb-4 flex gap-2 overflow-x-auto pb-1">
+            {[[null, productos.length] as [string | null, number], ...categorias].map(
+              ([cat, n]) => {
+                const Icono = iconoDe(cat)
+                const activa = filtros.categoria === cat
+                return (
+                  <button
+                    key={cat ?? 'todas'}
+                    type="button"
+                    aria-pressed={activa}
+                    onClick={() => cambiar('categoria', cat)}
+                    className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ring-1 transition ${
+                      activa
+                        ? 'bg-marino text-white ring-marino'
+                        : 'bg-white text-marino ring-marino/12 hover:ring-acero'
+                    }`}
+                  >
+                    {cat && <Icono className="h-4 w-4" />}
+                    {cat ?? 'Todo'} <span className="opacity-60">{n}</span>
+                  </button>
+                )
+              }
+            )}
+          </div>
+        )}
+
+        {/* Filtros */}
+        <div className="mb-6 flex flex-wrap items-center gap-2">
+          {condiciones.map(([c]) => (
+            <button
+              key={c}
+              type="button"
+              aria-pressed={filtros.condicion === c}
+              onClick={() => cambiar('condicion', filtros.condicion === c ? null : c)}
+              className={`rounded-full px-3 py-1.5 text-xs font-semibold ring-1 transition ${filtros.condicion === c ? 'bg-acero text-white ring-acero' : 'ring-marino/15 hover:ring-acero'}`}
+            >
+              {c}
+            </button>
+          ))}
+          <select
+            aria-label="Marca"
+            value={filtros.marca ?? ''}
+            onChange={(e) => cambiar('marca', e.target.value || null)}
+            className="rounded-full border border-marino/15 bg-white px-3 py-1.5 text-xs font-semibold"
+          >
+            <option value="">Todas las marcas</option>
+            {marcas.map(([m, n]) => (
+              <option key={m} value={m}>{`${m} (${n})`}</option>
+            ))}
+          </select>
+          <select
+            aria-label="Precio máximo"
+            value={filtros.precioMax ?? ''}
+            onChange={(e) => cambiar('precioMax', e.target.value ? Number(e.target.value) : null)}
+            className="rounded-full border border-marino/15 bg-white px-3 py-1.5 text-xs font-semibold"
+          >
+            <option value="">Cualquier precio</option>
+            {[1000, 3000, 5000, 8000, 12000, 20000].map((v) => (
+              <option key={v} value={v}>{`Hasta ${dinero.format(v)}`}</option>
+            ))}
+          </select>
+          <select
+            aria-label="Ordenar"
+            value={filtros.orden}
+            onChange={(e) => cambiar('orden', e.target.value as Orden)}
+            className="ml-auto rounded-full border border-marino/15 bg-white px-3 py-1.5 text-xs font-semibold"
+          >
+            <option value="recientes">Más recientes</option>
+            <option value="menor">Menor precio</option>
+            <option value="mayor">Mayor precio</option>
+          </select>
+        </div>
+
+        {error && (
+          <p
+            role="status"
+            className="mb-4 rounded-xl bg-naranja/10 px-4 py-3 text-sm font-semibold text-naranja-oscuro"
+          >
+            {error}
+          </p>
+        )}
+
+        {!catalogo && !error && (
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {Array.from({ length: 8 }, (_, i) => (
+              <div key={i} className="aspect-[3/4] animate-pulse rounded-2xl bg-marino/8" />
+            ))}
+          </div>
+        )}
+
+        {catalogo && visibles.length === 0 && (
+          <div className="rounded-2xl bg-white p-10 text-center ring-1 ring-marino/8">
+            <p className="font-display text-lg font-bold">No encontramos ese equipo por ahora</p>
+            <p className="mt-1 text-sm text-slate-500">
+              Pregúntanos: a veces llega mercancía nueva cada semana.
+            </p>
+            {numero && (
+              <a
+                href={urlWhatsApp(
+                  numero,
+                  `¡Hola! Busco: ${filtros.texto || 'un equipo'}. ¿Lo tienen?`
+                )}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-4 inline-flex rounded-full bg-naranja px-4 py-2 text-sm font-semibold text-white"
+              >
+                Preguntar por WhatsApp
+              </a>
+            )}
+          </div>
+        )}
+
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          {visibles.map((p, i) => (
+            <TarjetaProducto
+              key={p.id}
+              p={p}
+              indice={i}
+              recien={nuevos.has(p.id)}
+              onVer={() => abrir(p)}
+              onCotizar={() => agregar(p)}
+            />
+          ))}
+        </div>
+
+        {/* Servicios */}
+        {catalogo && catalogo.servicios.length > 0 && (
+          <section id="servicios" className="mt-16 scroll-mt-28">
+            <h2 className="font-display text-2xl font-extrabold tracking-tight">
+              Servicio técnico
+            </h2>
+            <p className="mt-1 text-sm text-slate-500">
+              Laptops, computadoras de escritorio y Mac.
+            </p>
+            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {catalogo.servicios.map((s) => (
+                <div
+                  key={s.id}
+                  className="flex items-center justify-between gap-3 rounded-2xl bg-white p-4 ring-1 ring-marino/8"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-acero/12 text-acero">
+                      <Wrench className="h-5 w-5" />
+                    </span>
+                    <div>
+                      <p className="font-semibold">{s.nombre}</p>
+                      <p className="text-xs text-slate-500">
+                        {s.precio !== null
+                          ? `Desde ${dinero.format(s.precio)}`
+                          : 'Precio según diagnóstico'}
+                      </p>
+                    </div>
+                  </div>
+                  {numero && (
+                    <a
+                      href={urlWhatsApp(
+                        numero,
+                        `¡Hola! Quiero información del servicio: ${s.nombre}.`
+                      )}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="shrink-0 rounded-full bg-naranja/12 px-3 py-1.5 text-xs font-semibold text-naranja-oscuro transition hover:bg-naranja hover:text-white"
+                    >
+                      Solicitar
+                    </a>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+      </main>
+
+      {/* Contacto */}
+      {catalogo && (
+        <footer className="bg-marino-profundo text-white/85">
+          <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-3">
+            <div>
+              <img src="./logo-oscuro.png" alt={catalogo.negocio.nombre} className="h-12 w-auto" />
+              <p className="mt-3 text-sm text-white/70">{LEMA}</p>
+            </div>
+            <div className="space-y-2 text-sm">
+              {catalogo.negocio.domicilio && (
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(catalogo.negocio.domicilio)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-start gap-2 hover:text-white"
+                >
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-naranja" />{' '}
+                  {catalogo.negocio.domicilio}
+                </a>
+              )}
+              {catalogo.negocio.telefono && (
+                <a
+                  href={`tel:${catalogo.negocio.telefono.replace(/\s/g, '')}`}
+                  className="flex items-center gap-2 hover:text-white"
+                >
+                  <Phone className="h-4 w-4 text-naranja" /> {catalogo.negocio.telefono}
+                </a>
+              )}
+              {catalogo.negocio.correo && (
+                <a
+                  href={`mailto:${catalogo.negocio.correo}`}
+                  className="flex items-center gap-2 hover:text-white"
+                >
+                  <Mail className="h-4 w-4 text-naranja" /> {catalogo.negocio.correo}
+                </a>
+              )}
+            </div>
+            <p className="text-xs text-white/50 md:text-right">
+              Precios en pesos mexicanos (MXN). Disponibilidad en tiempo real; confirma por WhatsApp
+              antes de visitarnos.
+            </p>
+          </div>
+        </footer>
+      )}
+
+      {/* Botón fijo de WhatsApp */}
+      {numero && (
+        <a
+          href={urlWhatsApp(numero, '¡Hola! Vi su catálogo.')}
+          target="_blank"
+          rel="noreferrer"
+          aria-label="WhatsApp"
+          className="fixed bottom-5 right-5 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xl transition hover:scale-105"
+        >
+          <MessageCircle className="h-7 w-7" />
+        </a>
+      )}
+
+      {/* Ficha del producto */}
+      {abierto && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={nombreProducto(abierto)}
+          className="fixed inset-0 z-40 flex items-end justify-center bg-marino-profundo/60 p-0 backdrop-blur-sm sm:items-center sm:p-6"
+          onClick={() => abrir(null)}
+        >
+          <div
+            className="entra max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-t-3xl bg-white p-5 sm:rounded-3xl sm:p-7"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-4 flex items-center justify-between">
+              <div className="flex flex-wrap gap-1.5">
+                {abierto.categoria && <Etiqueta>{abierto.categoria}</Etiqueta>}
+                {abierto.condicion && <Etiqueta>{abierto.condicion}</Etiqueta>}
+                <Disponibilidad piezas={abierto.piezas} />
+              </div>
+              <button
+                type="button"
+                onClick={() => abrir(null)}
+                aria-label="Cerrar"
+                className="rounded-full p-2 hover:bg-marino/8"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="grid gap-6 md:grid-cols-2">
+              <ImagenProducto p={abierto} grande />
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.16em] text-acero">
+                  {abierto.marca}
+                </p>
+                <h2 className="mt-1 font-display text-2xl font-extrabold leading-tight">
+                  {nombreProducto(abierto)}
+                </h2>
+                <div className="mt-3">
+                  <Precio precio={abierto.precio} grande />
+                </div>
+                <dl className="mt-5 divide-y divide-marino/8 text-sm">
+                  {especificaciones(abierto).map(([k, v]) => (
+                    <div key={k} className="flex justify-between gap-4 py-2">
+                      <dt className="text-slate-500">{k}</dt>
+                      <dd className="text-right font-semibold">{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+                {abierto.accesorios.length > 0 && (
+                  <div className="mt-4">
+                    <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                      Incluye
+                    </p>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {abierto.accesorios.map((a) => (
+                        <Etiqueta key={a}>{a}</Etiqueta>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                <div className="mt-6 flex flex-col gap-2 sm:flex-row">
+                  {numero && (
+                    <a
+                      href={urlWhatsApp(numero, mensajeProducto(abierto, enlaceDe(abierto)))}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex flex-1 items-center justify-center gap-2 rounded-full bg-naranja px-4 py-3 font-semibold text-white transition hover:bg-naranja-oscuro"
+                    >
+                      <MessageCircle className="h-4 w-4" /> Me interesa
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => agregar(abierto)}
+                    className="flex flex-1 items-center justify-center gap-2 rounded-full bg-marino px-4 py-3 font-semibold text-white"
+                  >
+                    <FileText className="h-4 w-4" /> Agregar a cotización
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void compartir(abierto)}
+                    aria-label="Compartir"
+                    className="flex items-center justify-center rounded-full px-4 py-3 ring-1 ring-marino/15"
+                  >
+                    <Share2 className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Cotización */}
+      {verCotizacion && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Cotización"
+          className="fixed inset-0 z-50 flex justify-end bg-marino-profundo/50 backdrop-blur-sm"
+          onClick={() => setVerCotizacion(false)}
+        >
+          <aside
+            className="flex h-full w-full max-w-md flex-col bg-white p-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-xl font-extrabold">Tu cotización</h2>
+              <button
+                type="button"
+                onClick={() => setVerCotizacion(false)}
+                aria-label="Cerrar"
+                className="rounded-full p-2 hover:bg-marino/8"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="mt-4 flex-1 space-y-3 overflow-y-auto">
+              {renglones.length === 0 && (
+                <p className="text-sm text-slate-500">
+                  Agrega equipos con «Cotizar» y mándanos la lista por WhatsApp.
+                </p>
+              )}
+              {renglones.map(({ producto: p, cantidad }) => (
+                <div
+                  key={p.id}
+                  className="flex items-center gap-3 rounded-2xl p-3 ring-1 ring-marino/8"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold">{nombreProducto(p)}</p>
+                    <p className="text-xs text-slate-500">
+                      {p.precio !== null ? dinero.format(p.precio) : 'Cotizar'}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      aria-label="Menos"
+                      onClick={() =>
+                        setCotizacion((c) => ({ ...c, [p.id]: Math.max(1, cantidad - 1) }))
+                      }
+                      className="rounded-full p-1.5 ring-1 ring-marino/15"
+                    >
+                      <Minus className="h-3.5 w-3.5" />
+                    </button>
+                    <span className="w-6 text-center text-sm font-bold">{cantidad}</span>
+                    <button
+                      type="button"
+                      aria-label="Más"
+                      onClick={() =>
+                        setCotizacion((c) => ({ ...c, [p.id]: Math.min(p.piezas, cantidad + 1) }))
+                      }
+                      className="rounded-full p-1.5 ring-1 ring-marino/15"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Quitar ${nombreProducto(p)}`}
+                      onClick={() =>
+                        setCotizacion((c) =>
+                          Object.fromEntries(Object.entries(c).filter(([id]) => id !== p.id))
+                        )
+                      }
+                      className="ml-1 rounded-full p-1.5 text-slate-400 hover:text-red-500"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+            {renglones.length > 0 && (
+              <div className="mt-4 space-y-3 border-t border-marino/8 pt-4">
+                <textarea
+                  value={comentario}
+                  onChange={(e) => setComentario(e.target.value)}
+                  rows={2}
+                  placeholder="Comentarios (opcional): factura, entrega, forma de pago…"
+                  className="w-full rounded-xl border border-marino/12 bg-fondo p-3 text-sm outline-none focus:border-acero"
+                />
+                {numero ? (
+                  <a
+                    href={urlWhatsApp(numero, mensajeCotizacion(renglones, comentario, enlaceDe))}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex w-full items-center justify-center gap-2 rounded-full bg-naranja px-4 py-3 font-semibold text-white transition hover:bg-naranja-oscuro"
+                  >
+                    <MessageCircle className="h-4 w-4" /> Enviar por WhatsApp
+                  </a>
+                ) : (
+                  <p className="text-sm text-slate-500">
+                    Falta el teléfono del negocio para enviar por WhatsApp.
+                  </p>
+                )}
+              </div>
+            )}
+          </aside>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function idDelHash(): string | null {
+  const m = /^#\/p\/(.+)$/.exec(location.hash)
+  return m ? decodeURIComponent(m[1]!) : null
+}

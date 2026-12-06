@@ -1,0 +1,60 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/montserrat';
+@import '@fontsource-variable/source-sans-3';
+
+/* Identidad de marca (manual 2026): azul marino, azul acero, naranja y blanco. */
+@theme {
+  --color-marino: #17324d;
+  --color-marino-profundo: #0f2236;
+  --color-acero: #47728f;
+  --color-acero-claro: #8db4d3;
+  --color-naranja: #e87524;
+  --color-naranja-oscuro: #c45e16;
+  --color-fondo: #f3f6f9;
+  --font-display: 'Montserrat Variable', system-ui, sans-serif;
+  --font-sans: 'Source Sans 3 Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+body {
+  @apply bg-fondo text-marino antialiased;
+  font-family: var(--font-sans);
+}
+
+/* Entrada suave de las tarjetas; nada si el sistema pide menos movimiento. */
+@keyframes entra {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes nuevo {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(232 117 36 / 0);
+  }
+  30% {
+    box-shadow: 0 0 0 4px rgb(232 117 36 / 0.45);
+  }
+}
+.entra {
+  animation: entra 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.recien {
+  animation: nuevo 2.4s ease-out 2;
+}
+@media (prefers-reduced-motion: reduce) {
+  .entra,
+  .recien {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}

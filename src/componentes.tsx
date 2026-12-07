@@ -11,6 +11,7 @@ import {
   Stethoscope,
   Wifi,
   Wrench,
+  Maximize2,
   Cable,
   HardDrive,
   MemoryStick,
@@ -29,6 +30,7 @@ import {
   type LucideIcon
 } from 'lucide-react'
 import { useRef, useState } from 'react'
+import { VisorFotos } from './VisorFotos'
 import {
   botonesPagina,
   dinero,
@@ -138,8 +140,38 @@ export function GaleriaProducto({ p }: { p: Producto }) {
   const fotos = fotosDe(p)
   const pista = useRef<HTMLDivElement | null>(null)
   const [actual, setActual] = useState(0)
+  // Visor a pantalla completa con acercamiento (null = cerrado).
+  const [verEn, setVerEn] = useState<number | null>(null)
+  const visor =
+    verEn !== null ? (
+      <VisorFotos
+        fotos={fotos.map((f) => f.url)}
+        inicial={verEn}
+        titulo={nombreProducto(p)}
+        onCerrar={() => setVerEn(null)}
+      />
+    ) : null
+  const ampliar = (
+    <span className="pointer-events-none absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-marino/75 px-2.5 py-1 text-xs font-semibold text-white">
+      <Maximize2 className="h-3.5 w-3.5" /> Toca para ampliar
+    </span>
+  )
   if (fotos.length <= 1) {
-    return <ImagenProducto p={fotos[0] ? { ...p, foto: fotos[0].url } : p} grande />
+    if (!fotos[0]) return <ImagenProducto p={p} grande />
+    return (
+      <>
+        <button
+          type="button"
+          onClick={() => setVerEn(0)}
+          aria-label={`Ampliar foto de ${nombreProducto(p)}`}
+          className="relative block w-full cursor-zoom-in"
+        >
+          <ImagenProducto p={{ ...p, foto: fotos[0].url }} grande />
+          {ampliar}
+        </button>
+        {visor}
+      </>
+    )
   }
   const ir = (i: number) => {
     const el = pista.current
@@ -168,7 +200,8 @@ export function GaleriaProducto({ p }: { p: Producto }) {
               alt={`${nombreProducto(p)}, foto ${i + 1} de ${fotos.length}`}
               loading={i === 0 ? 'eager' : 'lazy'}
               decoding="async"
-              className="h-full w-full flex-none snap-center object-contain"
+              onClick={() => setVerEn(i)}
+              className="h-full w-full flex-none cursor-zoom-in snap-center object-contain"
             />
           ))}
         </div>
@@ -191,6 +224,7 @@ export function GaleriaProducto({ p }: { p: Producto }) {
         <span className="absolute bottom-2 right-3 rounded-full bg-marino/70 px-2 py-0.5 text-xs font-semibold text-white">
           {actual + 1} / {fotos.length}
         </span>
+        {ampliar}
       </div>
       {/* Las miniaturas se deslizan si no caben (en celular, 5 no caben a lo ancho). */}
       <div className="mt-2 flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -207,6 +241,7 @@ export function GaleriaProducto({ p }: { p: Producto }) {
           </button>
         ))}
       </div>
+      {visor}
     </div>
   )
 }

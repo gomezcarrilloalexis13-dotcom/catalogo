@@ -168,6 +168,19 @@ export default function App() {
     else await navigator.clipboard?.writeText(enlaceDe(p))
   }
 
+  // Con la ficha o la cotización abierta, la página de atrás no se mueve: si no, al
+  // deslizar el dedo se desplazaba debajo y (en celular) la barra del navegador
+  // aparecía/desaparecía y la ventana brincaba, sin dejar atinarle a la X.
+  const hayVentana = Boolean(abierto) || verCotizacion
+  useEffect(() => {
+    if (!hayVentana) return
+    const html = document.documentElement
+    html.style.overflow = 'hidden'
+    return () => {
+      html.style.overflow = ''
+    }
+  }, [hayVentana])
+
   // Esc cierra lo que esté abierto (primero la cotización, luego la ficha).
   const cerrarConEsc = useRef<() => void>(() => undefined)
   cerrarConEsc.current = () => {
@@ -248,7 +261,7 @@ export default function App() {
         </div>
       )}
       {/* Encabezado */}
-      <header className="vidrio sticky top-0 z-30 !border-x-0 !border-t-0">
+      <header className="vidrio-barra sticky top-0 z-30">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6">
           <a href="#" onClick={() => abrir(null)} className="shrink-0">
             <img
@@ -299,8 +312,8 @@ export default function App() {
 
       {/* Portada */}
       <section className="relative overflow-hidden bg-gradient-to-br from-marino via-marino to-acero text-white">
-        <div className="flota absolute -right-24 -top-24 h-80 w-80 rounded-full bg-naranja/30 blur-3xl" />
-        <div className="flota-lenta absolute -bottom-32 left-1/3 h-72 w-72 rounded-full bg-acero-claro/40 blur-3xl" />
+        <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-naranja/30 blur-3xl" />
+        <div className="absolute -bottom-32 left-1/3 h-72 w-72 rounded-full bg-acero-claro/40 blur-3xl" />
         <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
           <p className="mb-3 vidrio-oscuro inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold tracking-wide">
             <span className="relative flex h-2 w-2">
@@ -613,10 +626,11 @@ export default function App() {
           onClick={() => abrir(null)}
         >
           <div
-            className="vidrio-fuerte aparece max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-t-3xl p-5 sm:rounded-3xl sm:p-7"
+            className="vidrio-fuerte aparece max-h-[90dvh] w-full max-w-3xl overflow-y-auto overscroll-contain rounded-t-3xl p-5 sm:rounded-3xl sm:p-7"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="mb-4 flex items-center justify-between">
+            {/* Siempre a la vista (pegada arriba) para poder cerrar aunque se baje en la ficha. */}
+            <div className="sticky -top-5 z-10 -mx-5 -mt-5 mb-4 flex items-center justify-between rounded-t-3xl bg-white px-5 pb-3 pt-5 sm:-top-7 sm:-mx-7 sm:-mt-7 sm:px-7 sm:pt-7">
               <div className="flex flex-wrap gap-1.5">
                 {abierto.categoria && <Etiqueta>{abierto.categoria}</Etiqueta>}
                 {abierto.condicion && <Etiqueta>{abierto.condicion}</Etiqueta>}
@@ -626,7 +640,7 @@ export default function App() {
                 type="button"
                 onClick={() => abrir(null)}
                 aria-label="Cerrar"
-                className="rounded-full p-2 hover:bg-marino/8"
+                className="-mr-2 rounded-full bg-marino/8 p-2.5 hover:bg-marino/15"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -723,7 +737,7 @@ export default function App() {
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="mt-4 flex-1 space-y-3 overflow-y-auto">
+            <div className="mt-4 flex-1 space-y-3 overflow-y-auto overscroll-contain">
               {renglones.length === 0 && (
                 <p className="text-sm text-slate-500">
                   Agrega equipos con «Cotizar» y mándanos la lista por WhatsApp.

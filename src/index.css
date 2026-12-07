@@ -17,6 +17,9 @@
 
 html {
   scroll-behavior: smooth;
+  /* Reserva el lugar de la barra de scroll: al abrir la ficha (y bloquear el
+     scroll de atrás) la página no se recorre de lado en Windows. */
+  scrollbar-gutter: stable;
 }
 body {
   @apply bg-fondo text-marino antialiased;
@@ -38,14 +41,23 @@ body::before {
     radial-gradient(30% 30% at 50% 50%, rgb(141 180 211 / 0.12), transparent 70%);
 }
 
-/* Vidrio: los mismos valores que la app de escritorio (tema claro). */
+/* Tarjetas, filtros y botones: aspecto de vidrio SIN desenfoque real. El
+   desenfoque (backdrop-filter) se recalcula en cada cuadro del scroll y, con
+   decenas de tarjetas, hacía lento el scroll en equipos con gráficos modestos.
+   Sobre el fondo claro casi no se nota la diferencia. */
 .vidrio {
-  background: rgb(255 255 255 / 0.56);
-  border: 1px solid rgb(255 255 255 / 0.75);
+  background: rgb(255 255 255 / 0.82);
+  border: 1px solid rgb(255 255 255 / 0.9);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.8),
     0 12px 32px rgb(23 50 77 / 0.1);
-  @apply backdrop-blur-[20px] backdrop-saturate-[1.6];
+}
+/* El encabezado fijo sí lleva vidrio de verdad (es uno solo). */
+.vidrio-barra {
+  background: rgb(255 255 255 / 0.62);
+  border-bottom: 1px solid rgb(255 255 255 / 0.75);
+  box-shadow: 0 8px 24px rgb(23 50 77 / 0.08);
+  @apply backdrop-blur-[16px] backdrop-saturate-[1.5];
 }
 .vidrio-fuerte {
   background: rgb(255 255 255 / 0.9);
@@ -79,17 +91,15 @@ body::before {
   }
 }
 
-/* Las tarjetas entran desenfocadas y se aclaran, una tras otra. */
+/* Las tarjetas entran suavemente, una tras otra (sin desenfoque: es caro). */
 @keyframes vidrioEntra {
   from {
     opacity: 0;
     transform: translateY(14px) scale(0.985);
-    filter: blur(6px);
   }
   to {
     opacity: 1;
     transform: none;
-    filter: none;
   }
 }
 /* `backwards`: al terminar suelta el transform, así el hover puede subir la tarjeta. */
@@ -157,22 +167,6 @@ body::before {
   animation: brillo 5s ease-in-out infinite;
 }
 
-/* Manchas de luz de la portada: flotan despacio. */
-@keyframes flota {
-  0%,
-  100% {
-    transform: translate(0, 0) scale(1);
-  }
-  50% {
-    transform: translate(-30px, 24px) scale(1.12);
-  }
-}
-.flota {
-  animation: flota 14s ease-in-out infinite;
-}
-.flota-lenta {
-  animation: flota 20s ease-in-out infinite reverse;
-}
 
 /* Acercamiento suave al pasar el mouse. */
 .foto {
@@ -199,6 +193,7 @@ body::before {
 /* «Reducir transparencia» o «más contraste»: superficies sólidas. */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .vidrio,
+  .vidrio-barra,
   .vidrio-fuerte {
     background: #fff;
     @apply backdrop-filter-none;
@@ -214,8 +209,6 @@ body::before {
   .aparece,
   .velo,
   .desliza,
-  .flota,
-  .flota-lenta,
   .brillo::after {
     animation: none;
   }

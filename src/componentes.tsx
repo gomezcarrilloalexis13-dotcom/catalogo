@@ -38,6 +38,9 @@ export function iconoDe(categoria: string | null): LucideIcon {
 export function ImagenProducto({ p, grande = false }: { p: Producto; grande?: boolean }) {
   const Icono = iconoDe(p.categoria)
   const [fallo, setFallo] = useState(false)
+  // El parpadeo de «cargando» se apaga al llegar la foto (si no, seguía animándose
+  // detrás de cada foto para siempre y pesaba en el scroll).
+  const [cargada, setCargada] = useState(false)
   const conFoto = Boolean(p.foto) && !fallo
   const forma = grande ? 'aspect-[4/3] rounded-2xl' : 'aspect-[4/3]'
   if (conFoto) {
@@ -45,8 +48,12 @@ export function ImagenProducto({ p, grande = false }: { p: Producto; grande?: bo
       <div className={`relative overflow-hidden bg-white ${forma}`}>
         {/* Detrás de la foto mientras baja; la foto siempre es visible (no depende de
             que el navegador avise que cargó: en algunos se quedaba invisible). */}
-        <div className="absolute inset-0 animate-pulse bg-marino/6" />
+        {!cargada && <div className="absolute inset-0 animate-pulse bg-marino/6" />}
         <img
+          ref={(img) => {
+            if (img?.complete && img.naturalWidth > 0 && !cargada) setCargada(true)
+          }}
+          onLoad={() => setCargada(true)}
           src={p.foto!}
           alt={nombreProducto(p)}
           loading={grande ? 'eager' : 'lazy'}

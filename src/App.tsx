@@ -69,6 +69,8 @@ export default function App() {
   const { catalogo, error, revisado, nuevos } = useCatalogo()
   const [filtros, setFiltros] = useState<Filtros>(filtrosVacios)
   const [abiertoId, setAbiertoId] = useState<string | null>(() => idDelHash())
+  // Si la ficha se abrió aquí, cerrarla es «regresar» (el botón atrás del celular también la cierra).
+  const abiertaAqui = useRef(false)
   const [cotizacion, setCotizacion] = useState<Record<string, number>>(leerCotizacion)
   const [verCotizacion, setVerCotizacion] = useState(false)
   const [comentario, setComentario] = useState('')
@@ -80,7 +82,11 @@ export default function App() {
     return () => clearInterval(id)
   }, [])
   useEffect(() => {
-    const alCambiar = (): void => setAbiertoId(idDelHash())
+    const alCambiar = (): void => {
+      const id = idDelHash()
+      if (!id) abiertaAqui.current = false
+      setAbiertoId(id)
+    }
     window.addEventListener('hashchange', alCambiar)
     return () => window.removeEventListener('hashchange', alCambiar)
   }, [])
@@ -118,8 +124,24 @@ export default function App() {
     setVerCotizacion(true)
   }
 
+  // Con el historial (no `location.hash = ''`, que regresa la página hasta arriba):
+  // al cerrar la ficha te quedas donde estabas.
   function abrir(p: Producto | null): void {
-    location.hash = p ? `#/p/${encodeURIComponent(p.id)}` : ''
+    const y = window.scrollY
+    if (p) {
+      history.pushState(null, '', `#/p/${encodeURIComponent(p.id)}`)
+      abiertaAqui.current = true
+      setAbiertoId(p.id)
+    } else if (abiertaAqui.current) {
+      abiertaAqui.current = false
+      history.back()
+      return
+    } else {
+      // Llegó con el link de un producto: se quita el link sin moverse.
+      history.replaceState(null, '', `${location.pathname}${location.search}`)
+      setAbiertoId(null)
+    }
+    requestAnimationFrame(() => window.scrollTo({ top: y, behavior: 'instant' }))
   }
 
   async function compartir(p: Producto): Promise<void> {

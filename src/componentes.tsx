@@ -1,5 +1,20 @@
 import {
+  AppWindow,
+  BatteryCharging,
+  CircuitBoard,
+  DatabaseBackup,
+  Fan,
+  Keyboard,
+  PlugZap,
+  ShieldAlert,
+  Sparkles,
+  Stethoscope,
+  Wifi,
+  Wrench,
   Cable,
+  HardDrive,
+  MemoryStick,
+  MonitorPlay,
   ChevronLeft,
   ChevronRight,
   Cpu,
@@ -14,7 +29,15 @@ import {
   type LucideIcon
 } from 'lucide-react'
 import { useRef, useState } from 'react'
-import { botonesPagina, dinero, fotosDe, nombreProducto, type Producto } from './logica'
+import {
+  botonesPagina,
+  dinero,
+  fotosDe,
+  nombreProducto,
+  tipoServicio,
+  type Producto,
+  type TipoServicio
+} from './logica'
 
 const ICONOS: Record<string, LucideIcon> = {
   laptop: Laptop,
@@ -28,6 +51,30 @@ const ICONOS: Record<string, LucideIcon> = {
   consola: Gamepad2,
   impresora: Printer,
   smartwatch: Watch
+}
+
+const ICONOS_SERVICIO: Record<TipoServicio, LucideIcon> = {
+  diagnostico: Stethoscope,
+  sistema: Laptop,
+  programas: AppWindow,
+  limpieza: Sparkles,
+  virus: ShieldAlert,
+  datos: DatabaseBackup,
+  pantalla: Monitor,
+  teclado: Keyboard,
+  bateria: BatteryCharging,
+  disco: HardDrive,
+  memoria: MemoryStick,
+  ventilador: Fan,
+  carga: PlugZap,
+  bisagras: Laptop,
+  tarjeta: CircuitBoard,
+  red: Wifi,
+  otro: Wrench
+}
+
+export function iconoServicio(nombre: string): LucideIcon {
+  return ICONOS_SERVICIO[tipoServicio(nombre)]
 }
 
 export function iconoDe(categoria: string | null): LucideIcon {
@@ -227,7 +274,15 @@ export function TarjetaProducto({
   sinPiezas?: boolean
 }) {
   const conCondicion = Boolean(p.condicion) && !sinCondicion
-  const resumen = [p.procesador, p.memoriaRAM, p.almacenamiento].filter(Boolean).join(' · ')
+  // Lo que más pregunta el cliente, con su ícono (procesador, RAM, disco y video).
+  const datos = (
+    [
+      [Cpu, p.procesador],
+      [MemoryStick, p.memoriaRAM],
+      [HardDrive, p.almacenamiento],
+      [MonitorPlay, p.gpu]
+    ] as [LucideIcon, string | null][]
+  ).filter((d): d is [LucideIcon, string] => Boolean(d[1]))
   return (
     <article
       className={`vidrio tarjeta entra group flex flex-col overflow-hidden rounded-2xl ${
@@ -255,7 +310,16 @@ export function TarjetaProducto({
             {nombreProducto(p)}
           </h3>
         </button>
-        {resumen && <p className="text-sm text-slate-500">{resumen}</p>}
+        {datos.length > 0 && (
+          <ul className="space-y-1 text-[13px] leading-snug text-slate-600">
+            {datos.map(([Icono, texto]) => (
+              <li key={texto} className="flex items-start gap-1.5">
+                <Icono className="mt-0.5 h-3.5 w-3.5 shrink-0 text-acero" />
+                <span className="min-w-0">{texto}</span>
+              </li>
+            ))}
+          </ul>
+        )}
         <div className="mt-auto flex flex-wrap items-end justify-between gap-2 pt-2">
           <Precio precio={p.precio} />
           <button

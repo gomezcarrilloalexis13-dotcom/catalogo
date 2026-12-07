@@ -219,3 +219,28 @@ body::before {
     scroll-behavior: auto;
   }
 }
+
+/* Cuadrícula tenue en la portada (dibujo fijo: no cuesta al hacer scroll). */
+.cuadricula {
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 80% 70% at 70% 40%, #000 30%, transparent 75%);
+}
+
+/* Los destacados de la portada entran desde abajo, uno tras otro. */
+@keyframes escaparate {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+.escaparate {
+  animation: escaparate 700ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .escaparate {
+    animation: none;
+  }
+}

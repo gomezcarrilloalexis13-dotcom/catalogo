@@ -231,3 +231,60 @@ export function botonesPagina(actual: number, paginas: number): (number | '…')
   }
   return res
 }
+
+/** Para la portada: los equipos con foto de mayor precio (los más llamativos). */
+export function destacados(productos: Producto[], n = 3): Producto[] {
+  return productos
+    .filter((p) => fotosDe(p).length > 0)
+    .sort((a, b) => (b.precio ?? 0) - (a.precio ?? 0))
+    .slice(0, n)
+}
+
+/** El precio más bajo publicado (para «desde $…»), o null si no hay precios. */
+export function precioDesde(productos: Producto[]): number | null {
+  const precios = productos.map((p) => p.precio).filter((x): x is number => x !== null && x > 0)
+  return precios.length > 0 ? Math.min(...precios) : null
+}
+
+export type TipoServicio =
+  | 'diagnostico'
+  | 'sistema'
+  | 'programas'
+  | 'limpieza'
+  | 'virus'
+  | 'datos'
+  | 'pantalla'
+  | 'teclado'
+  | 'bateria'
+  | 'disco'
+  | 'memoria'
+  | 'ventilador'
+  | 'carga'
+  | 'bisagras'
+  | 'tarjeta'
+  | 'red'
+  | 'otro'
+
+/** De qué trata un servicio (por su nombre), para ponerle su ícono. */
+export function tipoServicio(nombre: string): TipoServicio {
+  const n = nombre.toLowerCase()
+  const reglas: [RegExp, TipoServicio][] = [
+    [/diagn/, 'diagnostico'],
+    [/virus/, 'virus'],
+    [/respaldo|recupera/, 'datos'],
+    [/limpieza|pasta/, 'limpieza'],
+    [/programa/, 'programas'],
+    [/windows|macos|formate|sistema/, 'sistema'],
+    [/pantalla|display/, 'pantalla'],
+    [/teclado/, 'teclado'],
+    [/bater/, 'bateria'],
+    [/disco|ssd/, 'disco'],
+    [/memoria|ram/, 'memoria'],
+    [/ventilador/, 'ventilador'],
+    [/carga/, 'carga'],
+    [/bisagra/, 'bisagras'],
+    [/tarjeta madre|placa/, 'tarjeta'],
+    [/red|impresora|wifi/, 'red']
+  ]
+  return reglas.find(([r]) => r.test(n))?.[1] ?? 'otro'
+}

@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
+  ArrowRight,
   BadgeCheck,
   CreditCard,
   FileText,
@@ -7,12 +8,14 @@ import {
   Mail,
   MessageCircle,
   Minus,
+  MousePointerClick,
   Phone,
   Plus,
   Search,
   Share2,
   ShieldCheck,
   ShoppingBag,
+  Store,
   Trash2,
   Wrench,
   X
@@ -20,7 +23,10 @@ import {
 import { useCatalogo } from './useCatalogo'
 import {
   conteo,
+  destacados,
   dinero,
+  fotosDe,
+  precioDesde,
   especificaciones,
   filtrar,
   filtrosVacios,
@@ -39,6 +45,7 @@ import {
   Etiqueta,
   GaleriaProducto,
   ImagenProducto,
+  iconoServicio,
   Paginacion,
   Precio,
   TarjetaProducto,
@@ -124,6 +131,8 @@ export default function App() {
   const piezasIguales =
     productos.length > 1 && productos.every((p) => p.piezas === productos[0]!.piezas)
   const abierto = productos.find((p) => p.id === abiertoId) ?? null
+  const estrellas = useMemo(() => destacados(productos, 3), [productos])
+  const desde = useMemo(() => precioDesde(productos), [productos])
   // Demostración (?demo): datos de ejemplo; los botones de WhatsApp se ven pero no envían nada.
   const demo = useMemo(() => new URLSearchParams(location.search).has('demo'), [])
   const [avisoDemo, setAvisoDemo] = useState(false)
@@ -310,42 +319,110 @@ export default function App() {
         </div>
       </header>
 
-      {/* Portada */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-marino via-marino to-acero text-white">
-        <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-naranja/30 blur-3xl" />
-        <div className="absolute -bottom-32 left-1/3 h-72 w-72 rounded-full bg-acero-claro/40 blur-3xl" />
-        <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
-          <p className="mb-3 vidrio-oscuro inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold tracking-wide">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-            </span>
-            Inventario en vivo{revisado ? ` · actualizado ${hace(revisado, ahora)}` : ''}
-          </p>
-          <h1 className="max-w-2xl font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">
-            Tecnología lista para ti, <span className="text-naranja">hoy mismo</span>.
-          </h1>
-          <p className="mt-3 max-w-xl text-base text-white/80 sm:text-lg">
-            Laptops, computadoras, accesorios y servicio técnico. {LEMA}
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <a
-              href="#productos"
-              className="brillo rounded-full bg-naranja px-5 py-3 font-semibold shadow-lg shadow-naranja/30 transition hover:-translate-y-0.5 hover:bg-naranja-oscuro"
-            >
-              Ver {productos.length > 0 ? `${productos.length} equipos` : 'equipos'}
-            </a>
-            {numero && (
+      {/* Portada: el mensaje a la izquierda y equipos reales del inventario a la derecha. */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-marino-profundo via-marino to-acero text-white">
+        <div className="cuadricula absolute inset-0 opacity-60" />
+        <div className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-naranja/25 blur-3xl" />
+        <div className="absolute -bottom-40 left-1/4 h-80 w-80 rounded-full bg-acero-claro/30 blur-3xl" />
+        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-10 sm:px-6 sm:py-16 grid-cols-1 md:grid-cols-[1.05fr_1fr]">
+          <div className="min-w-0">
+            <p className="mb-4 vidrio-oscuro inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold tracking-wide">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+              </span>
+              Inventario en vivo{revisado ? ` · actualizado ${hace(revisado, ahora)}` : ''}
+            </p>
+            <h1 className="max-w-2xl font-display text-[2.1rem] font-extrabold leading-[1.08] tracking-tight sm:text-6xl">
+              Tecnología lista para ti,{' '}
+              <span className="bg-gradient-to-r from-naranja to-amber-400 bg-clip-text text-transparent">
+                hoy mismo
+              </span>
+              .
+            </h1>
+            <p className="mt-4 max-w-xl text-base text-white/80 sm:text-lg">
+              Laptops revisadas, con garantía por escrito y listas para llevar. {LEMA}
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3">
               <a
-                href={wa('¡Hola! Vi su catálogo y tengo una pregunta.')}
-                target="_blank"
-                rel="noreferrer"
-                className="vidrio-oscuro flex items-center gap-2 rounded-full px-5 py-3 font-semibold transition hover:-translate-y-0.5 hover:bg-white/20"
+                href="#productos"
+                className="brillo flex items-center gap-2 rounded-full bg-naranja px-6 py-3.5 font-semibold shadow-xl shadow-naranja/30 transition hover:-translate-y-0.5 hover:bg-naranja-oscuro"
               >
-                <MessageCircle className="h-4 w-4" /> Escríbenos
+                Ver {productos.length > 0 ? `${productos.length} equipos` : 'equipos'}
+                <ArrowRight className="h-4 w-4" />
               </a>
+              {numero && (
+                <a
+                  href={wa('¡Hola! Vi su catálogo y tengo una pregunta.')}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="vidrio-oscuro flex items-center gap-2 rounded-full px-6 py-3.5 font-semibold transition hover:-translate-y-0.5 hover:bg-white/20"
+                >
+                  <MessageCircle className="h-4 w-4" /> Escríbenos
+                </a>
+              )}
+            </div>
+            {/* Datos rápidos (salen del inventario en vivo). */}
+            {productos.length > 0 && (
+              <dl className="mt-8 grid max-w-md grid-cols-3 gap-3 text-center">
+                {[
+                  [String(productos.length), 'equipos listos'],
+                  [desde !== null ? dinero.format(desde) : '—', 'desde'],
+                  [String(marcas.length), marcas.length === 1 ? 'marca' : 'marcas']
+                ].map(([valor, etiqueta]) => (
+                  <div key={etiqueta} className="rounded-2xl border border-white/15 bg-white/5 px-2 py-3">
+                    <dt className="sr-only">{etiqueta}</dt>
+                    <dd className="font-display text-lg font-extrabold leading-none sm:text-xl">
+                      {valor}
+                    </dd>
+                    <p className="mt-1 text-[11px] uppercase tracking-wider text-white/60">
+                      {etiqueta}
+                    </p>
+                  </div>
+                ))}
+              </dl>
             )}
           </div>
+
+          {/* Escaparate: equipos reales (los de mayor precio con foto). */}
+          {estrellas.length > 0 && (
+            <div className="relative min-w-0">
+              <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-white/60 md:hidden">
+                Destacados
+              </p>
+              <div className="-mx-4 flex snap-x snap-mandatory scroll-pl-4 gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden">
+                {estrellas.map((p, i) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => abrir(p)}
+                    className={`escaparate group relative w-[68%] shrink-0 snap-start overflow-hidden rounded-3xl bg-white text-left text-marino shadow-2xl shadow-black/30 ring-1 ring-white/20 transition hover:-translate-y-1 md:w-auto ${
+                      i === 0 ? 'md:col-span-2' : ''
+                    }`}
+                    style={{ animationDelay: `${150 + i * 120}ms` }}
+                  >
+                    <img
+                      src={i === 0 ? fotosDe(p)[0]!.url : fotosDe(p)[0]!.miniatura}
+                      alt={nombreProducto(p)}
+                      className={`w-full object-cover transition duration-500 group-hover:scale-[1.04] ${
+                        i === 0 ? 'aspect-[4/3] md:aspect-[16/9]' : 'aspect-[4/3]'
+                      }`}
+                    />
+                    <div className="flex items-end justify-between gap-2 p-3">
+                      <p className="line-clamp-2 text-sm font-bold leading-snug">
+                        {nombreProducto(p)}
+                      </p>
+                      {p.precio !== null && (
+                        <span className="shrink-0 rounded-full bg-naranja px-2.5 py-1 font-display text-sm font-extrabold text-white">
+                          {dinero.format(p.precio)}
+                        </span>
+                      )}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
@@ -361,10 +438,12 @@ export default function App() {
           return (
             <div
               key={titulo as string}
-              className="vidrio tarjeta entra flex items-start gap-3 rounded-2xl p-4"
+              className="vidrio tarjeta entra flex items-center gap-3 rounded-2xl p-4"
               style={{ animationDelay: `${i * 70}ms` }}
             >
-              <I className="mt-0.5 h-5 w-5 shrink-0 text-naranja" />
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-naranja/15 to-naranja/5 text-naranja">
+                <I className="h-5 w-5" />
+              </span>
               <div>
                 <p className="text-sm font-bold">{titulo as string}</p>
                 <p className="text-xs text-slate-500">{texto as string}</p>
@@ -375,6 +454,14 @@ export default function App() {
       </section>
 
       <main id="productos" className="mx-auto max-w-7xl scroll-mt-28 px-4 pb-16 sm:px-6">
+        <div className="mb-5 mt-4 flex items-end justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-naranja">Inventario</p>
+            <h2 className="mt-1 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
+              Equipos disponibles
+            </h2>
+          </div>
+        </div>
         {/* Categorías */}
         {categorias.length > 1 && (
           <div className="mb-4 flex gap-2 overflow-x-auto pb-1">
@@ -513,46 +600,115 @@ export default function App() {
 
         <Paginacion pagina={pag.pagina} paginas={pag.paginas} onIr={irAPagina} />
 
-        {/* Servicios */}
+        {/* Cómo comprar: tres pasos, lo que de verdad hace la tienda. */}
+        {catalogo && (
+          <section className="mt-16">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-naranja">Así de fácil</p>
+            <h2 className="mt-1 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
+              Cómo comprar
+            </h2>
+            <ol className="mt-6 grid gap-3 sm:grid-cols-3">
+              {(
+                [
+                  [MousePointerClick, 'Elige tu equipo', 'Mira fotos, precio y características de cada uno.'],
+                  [MessageCircle, 'Escríbenos', 'Pregunta o manda tu cotización por WhatsApp.'],
+                  [Store, 'Llévatelo o apártalo', 'Paga en efectivo, tarjeta o transferencia, o apártalo con anticipo.']
+                ] as [typeof Store, string, string][]
+              ).map(([Icono, titulo, texto], i) => (
+                <li
+                  key={titulo}
+                  className="vidrio relative flex items-start gap-4 overflow-hidden rounded-2xl p-4 sm:block sm:p-5"
+                >
+                  <span className="absolute -right-2 -top-4 font-display text-7xl font-extrabold text-marino/5">
+                    {i + 1}
+                  </span>
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-marino text-white shadow-lg shadow-marino/25">
+                    <Icono className="h-5 w-5" />
+                  </span>
+                  <div className="relative">
+                    <p className="font-display font-bold sm:mt-3">{titulo}</p>
+                    <p className="mt-1 text-sm text-slate-500">{texto}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+
+        {/* Servicios: cada uno con su ícono; toda la tarjeta abre WhatsApp. */}
         {catalogo && catalogo.servicios.length > 0 && (
           <section id="servicios" className="mt-16 scroll-mt-28">
-            <h2 className="font-display text-2xl font-extrabold tracking-tight">
-              Servicio técnico
-            </h2>
-            <p className="mt-1 text-sm text-slate-500">
-              Laptops, computadoras de escritorio y Mac.
-            </p>
-            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {catalogo.servicios.map((s) => (
-                <div
-                  key={s.id}
-                  className="vidrio tarjeta flex items-center justify-between gap-3 rounded-2xl p-4"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-acero/12 text-acero">
-                      <Wrench className="h-5 w-5" />
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-naranja">Taller</p>
+                <h2 className="mt-1 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
+                  Servicio técnico
+                </h2>
+                <p className="mt-1 text-sm text-slate-500">
+                  Laptops, computadoras de escritorio y Mac.
+                </p>
+              </div>
+            </div>
+            <div className="mt-5 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3">
+              {catalogo.servicios.map((s) => {
+                const Icono = iconoServicio(s.nombre)
+                const contenido = (
+                  <>
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-acero/12 text-acero transition group-hover:bg-naranja group-hover:text-white">
+                      <Icono className="h-5 w-5" />
                     </span>
-                    <div>
-                      <p className="font-semibold">{s.nombre}</p>
+                    <div className="min-w-0 sm:flex-1">
+                      <p className="text-sm font-semibold leading-snug sm:text-base">{s.nombre}</p>
                       <p className="text-xs text-slate-500">
-                        {s.precio !== null
-                          ? `Desde ${dinero.format(s.precio)}`
-                          : 'Precio según diagnóstico'}
+                        {s.precio !== null ? `Desde ${dinero.format(s.precio)}` : 'Según diagnóstico'}
                       </p>
                     </div>
+                  </>
+                )
+                const clase =
+                  'vidrio tarjeta group flex flex-col items-start gap-2.5 rounded-2xl p-3.5 sm:flex-row sm:items-center sm:gap-3 sm:p-4'
+                return numero ? (
+                  <a
+                    key={s.id}
+                    href={wa(`¡Hola! Quiero información del servicio: ${s.nombre}.`)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={clase}
+                  >
+                    {contenido}
+                  </a>
+                ) : (
+                  <div key={s.id} className={clase}>
+                    {contenido}
                   </div>
-                  {numero && (
-                    <a
-                      href={wa(`¡Hola! Quiero información del servicio: ${s.nombre}.`)}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="shrink-0 rounded-full bg-naranja/12 px-3 py-1.5 text-xs font-semibold text-naranja-oscuro transition hover:bg-naranja hover:text-white"
-                    >
-                      Solicitar
-                    </a>
-                  )}
-                </div>
-              ))}
+                )
+              })}
+            </div>
+          </section>
+        )}
+
+        {/* Cierre: invitación a escribir. */}
+        {catalogo && numero && (
+          <section className="relative mt-16 overflow-hidden rounded-3xl bg-gradient-to-br from-marino via-marino to-acero p-7 text-white sm:p-10">
+            <div className="cuadricula absolute inset-0 opacity-60" />
+            <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-naranja/30 blur-3xl" />
+            <div className="relative flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
+                  ¿No ves lo que buscas?
+                </h2>
+                <p className="mt-1 max-w-lg text-white/80">
+                  Dinos qué necesitas y para qué lo vas a usar; te recomendamos el equipo ideal.
+                </p>
+              </div>
+              <a
+                href={wa('¡Hola! Busco un equipo, ¿me pueden recomendar uno?')}
+                target="_blank"
+                rel="noreferrer"
+                className="brillo flex shrink-0 items-center gap-2 rounded-full bg-[#25D366] px-6 py-3.5 font-semibold text-white shadow-xl shadow-black/20 transition hover:-translate-y-0.5"
+              >
+                <MessageCircle className="h-5 w-5" /> Escríbenos por WhatsApp
+              </a>
             </div>
           </section>
         )}

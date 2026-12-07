@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
   botonesPagina,
+  destacados,
+  precioDesde,
+  tipoServicio,
   conteo,
   especificaciones,
   filtrar,
@@ -170,5 +173,30 @@ describe('fotosDe', () => {
     expect(fotosDe({ ...base, foto: 'm1', fotos })).toEqual(fotos)
     expect(fotosDe({ ...base, foto: 'vieja' })).toEqual([{ url: 'vieja', miniatura: 'vieja' }])
     expect(fotosDe({ ...base, foto: null, fotos: [] })).toEqual([])
+  })
+})
+
+describe('portada y servicios', () => {
+  const p = (id: string, precio: number | null, foto: string | null): Producto =>
+    ({ id, marca: '', modelo: id, categoria: null, condicion: null, sku: null, precio, piezas: 1,
+      procesador: null, memoriaRAM: null, almacenamiento: null, gpu: null, color: null,
+      accesorios: [], alta: null, foto, fotos: [] }) as Producto
+  it('destacados: los de mayor precio con foto; desde: el más barato', () => {
+    const lista = [p('a', 3000, 'f'), p('b', 9000, null), p('c', 12000, 'f'), p('d', 5000, 'f')]
+    expect(destacados(lista, 2).map((x) => x.id)).toEqual(['c', 'd'])
+    expect(precioDesde(lista)).toBe(3000)
+    expect(precioDesde([p('x', null, null)])).toBeNull()
+  })
+  it('cada servicio con su tipo (para el ícono)', () => {
+    expect(tipoServicio('Formateo e instalación de Windows')).toBe('sistema')
+    expect(tipoServicio('Instalación de programas')).toBe('programas')
+    expect(tipoServicio('Limpieza interna y cambio de pasta térmica')).toBe('limpieza')
+    expect(tipoServicio('Cambio de disco a SSD')).toBe('disco')
+    expect(tipoServicio('Ampliación de memoria RAM')).toBe('memoria')
+    expect(tipoServicio('Reparación de centro de carga')).toBe('carga')
+    expect(tipoServicio('Reparación de tarjeta madre')).toBe('tarjeta')
+    expect(tipoServicio('Configuración de red o impresora')).toBe('red')
+    expect(tipoServicio('Recuperación de datos')).toBe('datos')
+    expect(tipoServicio('Algo raro')).toBe('otro')
   })
 })

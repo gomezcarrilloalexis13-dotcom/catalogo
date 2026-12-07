@@ -44,7 +44,11 @@ export function VisorFotos({
   }>({ tipo: null, inicio: { x: 0, y: 0 }, vista: NORMAL, distancia: 0, centro: { x: 0, y: 0 }, movio: false })
   const ultimoToque = useRef(0)
 
+  // Hacia dónde se cambió (para que la foto nueva entre deslizándose de ese lado).
+  // Se calcula antes de dar la vuelta: de la última, «siguiente» sigue siendo +1.
+  const [direccion, setDireccion] = useState<1 | -1 | 0>(0)
   const ir = (n: number): void => {
+    setDireccion(n > i ? 1 : -1)
     setI((n + fotos.length) % fotos.length)
     setVista(NORMAL)
   }
@@ -231,7 +235,13 @@ export function VisorFotos({
           src={fotos[i]}
           alt={`${titulo}, foto ${i + 1} de ${fotos.length}`}
           draggable={false}
-          className="pointer-events-none absolute inset-0 h-full w-full object-contain"
+          className={`pointer-events-none absolute inset-0 h-full w-full object-contain ${
+            direccion === 1
+              ? 'foto-desde-derecha'
+              : direccion === -1
+                ? 'foto-desde-izquierda'
+                : 'foto-aparece'
+          }`}
           style={{
             transform: `translate(${vista.x}px, ${vista.y}px) scale(${vista.escala})`,
             transition: gesto.current.tipo ? 'none' : 'transform 220ms cubic-bezier(0.16, 1, 0.3, 1)'

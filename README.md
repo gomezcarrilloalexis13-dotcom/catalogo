@@ -4,8 +4,8 @@ Página pública con los equipos disponibles de la tienda. Se actualiza sola: ca
 15 s consulta la función `catalogo` de Supabase (que vive en el proyecto de la
 app de escritorio y lee el inventario en vivo, solo con datos de venta).
 
-- Enlace para clientes: https://gomezcarrilloalexis13-dotcom.github.io/catalogo/
-- Demostración con datos de ejemplo: https://gomezcarrilloalexis13-dotcom.github.io/catalogo/?demo
+- Enlace para clientes: https://solucionesentunegociogroup.github.io/catalogo/
+- Demostración con datos de ejemplo: https://solucionesentunegociogroup.github.io/catalogo/?demo
 
 ## Trabajar en él
 

@@ -47,8 +47,18 @@ import {
 
 const LEMA = '¡Nuestro orgullo es tu confianza!'
 
+/**
+ * El link de un equipo. En el sitio publicado es `p/<id>/`: una página con la foto
+ * y el precio para la vista previa de WhatsApp/Facebook, que abre la ficha
+ * (ver scripts/fichas.mjs). En desarrollo y en la demostración, la ficha directo.
+ */
 function enlaceDe(p: Producto): string {
-  return `${location.origin}${location.pathname}#/p/${encodeURIComponent(p.id)}`
+  const carpeta = location.pathname.replace(/[^/]*$/, '')
+  const id = encodeURIComponent(p.id)
+  const demo = new URLSearchParams(location.search).has('demo')
+  return import.meta.env.PROD && !demo
+    ? `${location.origin}${carpeta}p/${id}/`
+    : `${location.origin}${location.pathname}${location.search}#/p/${id}`
 }
 
 function leerCotizacion(): Record<string, number> {
@@ -108,6 +118,11 @@ export default function App() {
   const categorias = useMemo(() => conteo(productos, 'categoria'), [productos])
   const condiciones = useMemo(() => conteo(productos, 'condicion'), [productos])
   const marcas = useMemo(() => conteo(productos, 'marca'), [productos])
+  // Etiquetas que todos los equipos comparten («Usado», «Última pieza») no ayudan a
+  // distinguir: se ocultan en las tarjetas mientras sean iguales para todos.
+  const condicionUnica = condiciones.length === 1 ? condiciones[0]![0] : null
+  const piezasIguales =
+    productos.length > 1 && productos.every((p) => p.piezas === productos[0]!.piezas)
   const abierto = productos.find((p) => p.id === abiertoId) ?? null
   // Demostración (?demo): datos de ejemplo; los botones de WhatsApp se ven pero no envían nada.
   const demo = useMemo(() => new URLSearchParams(location.search).has('demo'), [])
@@ -122,6 +137,8 @@ export default function App() {
 
   function agregar(p: Producto): void {
     setCotizacion((c) => ({ ...c, [p.id]: Math.min(p.piezas, (c[p.id] ?? 0) + 1) }))
+    // Desde la ficha: se cierra la ficha para no dejar dos ventanas encimadas.
+    if (abiertoId) abrir(null)
     setVerCotizacion(true)
   }
 
@@ -151,10 +168,39 @@ export default function App() {
     else await navigator.clipboard?.writeText(enlaceDe(p))
   }
 
+  // Esc cierra lo que esté abierto (primero la cotización, luego la ficha).
+  const cerrarConEsc = useRef<() => void>(() => undefined)
+  cerrarConEsc.current = () => {
+    if (verCotizacion) setVerCotizacion(false)
+    else if (abiertoId) abrir(null)
+  }
+  useEffect(() => {
+    const alTeclear = (e: KeyboardEvent): void => {
+      if (e.key === 'Escape') cerrarConEsc.current()
+    }
+    window.addEventListener('keydown', alTeclear)
+    return () => window.removeEventListener('keydown', alTeclear)
+  }, [])
+
   // Al buscar o filtrar se empieza en la primera página.
   const cambiar = <K extends keyof Filtros>(k: K, v: Filtros[K]): void => {
     setFiltros((f) => ({ ...f, [k]: v }))
     setPagina(1)
+  }
+
+  // Al escribir en la búsqueda, si la lista está abajo (en celular queda tras la
+  // portada), se baja a los resultados para que se vea que sí buscó.
+  function buscar(texto: string): void {
+    cambiar('texto', texto)
+    requestAnimationFrame(() => {
+      const lista = document.getElementById('productos')
+      if (!lista) return
+      const encabezado = document.querySelector('header')?.getBoundingClientRect().height ?? 0
+      const arriba = lista.getBoundingClientRect().top
+      if (arriba > window.innerHeight * 0.6 || arriba < encabezado - 4) {
+        window.scrollTo({ top: Math.max(0, arriba + window.scrollY - encabezado - 8) })
+      }
+    })
   }
 
   // Al cambiar de página se sube al inicio de la lista DESPUÉS de dibujar la
@@ -216,7 +262,7 @@ export default function App() {
             <input
               type="search"
               value={filtros.texto}
-              onChange={(e) => cambiar('texto', e.target.value)}
+              onChange={(e) => buscar(e.target.value)}
               placeholder="Buscar: laptop i5, 16 GB, iPhone…"
               aria-label="Buscar productos"
               className="w-full rounded-full border border-white/80 bg-white/60 py-2.5 pl-9 pr-4 text-sm outline-none transition focus:border-acero focus:ring-2 focus:ring-acero/25"
@@ -242,7 +288,7 @@ export default function App() {
             <input
               type="search"
               value={filtros.texto}
-              onChange={(e) => cambiar('texto', e.target.value)}
+              onChange={(e) => buscar(e.target.value)}
               placeholder="Buscar productos"
               aria-label="Buscar productos"
               className="w-full rounded-full border border-white/80 bg-white/60 py-2.5 pl-9 pr-4 text-sm outline-none focus:border-acero"
@@ -317,7 +363,7 @@ export default function App() {
 
       <main id="productos" className="mx-auto max-w-7xl scroll-mt-28 px-4 pb-16 sm:px-6">
         {/* Categorías */}
-        {categorias.length > 0 && (
+        {categorias.length > 1 && (
           <div className="mb-4 flex gap-2 overflow-x-auto pb-1">
             {[[null, productos.length] as [string | null, number], ...categorias].map(
               ([cat, n]) => {
@@ -346,7 +392,7 @@ export default function App() {
 
         {/* Filtros */}
         <div className="mb-6 flex flex-wrap items-center gap-2">
-          {condiciones.map(([c]) => (
+          {condiciones.length > 1 && condiciones.map(([c]) => (
             <button
               key={c}
               type="button"
@@ -432,6 +478,7 @@ export default function App() {
             {pag.paginas > 1
               ? `Mostrando ${pag.desde}–${pag.hasta} de ${pag.total} equipos · página ${pag.pagina} de ${pag.paginas}`
               : `${pag.total} ${pag.total === 1 ? 'equipo' : 'equipos'}`}
+            {condicionUnica && pag.paginas <= 1 ? ` · ${condicionUnica.toLowerCase()}${pag.total === 1 ? '' : 's'}` : ''}
           </p>
         )}
 
@@ -445,6 +492,8 @@ export default function App() {
               recien={nuevos.has(p.id)}
               onVer={() => abrir(p)}
               onCotizar={() => agregar(p)}
+              sinCondicion={condicionUnica !== null}
+              sinPiezas={piezasIguales}
             />
           ))}
         </div>
@@ -582,9 +631,12 @@ export default function App() {
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="grid gap-6 md:grid-cols-2">
-              <GaleriaProducto key={abierto.id} p={abierto} />
-              <div>
+            {/* minmax(0,1fr) y min-w-0: sin esto, en celular la galería ensanchaba la ficha. */}
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              <div className="min-w-0">
+                <GaleriaProducto key={abierto.id} p={abierto} />
+              </div>
+              <div className="min-w-0">
                 <p className="text-xs font-bold uppercase tracking-[0.16em] text-acero">
                   {abierto.marca}
                 </p>

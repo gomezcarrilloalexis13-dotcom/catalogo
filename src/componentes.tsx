@@ -138,7 +138,8 @@ export function GaleriaProducto({ p }: { p: Producto }) {
           {actual + 1} / {fotos.length}
         </span>
       </div>
-      <div className="mt-2 flex gap-2">
+      {/* Las miniaturas se deslizan si no caben (en celular, 5 no caben a lo ancho). */}
+      <div className="mt-2 flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {fotos.map((f, i) => (
           <button
             key={f.miniatura}
@@ -146,7 +147,7 @@ export function GaleriaProducto({ p }: { p: Producto }) {
             aria-label={`Ver foto ${i + 1}`}
             aria-current={i === actual}
             onClick={() => ir(i)}
-            className={`h-14 w-16 overflow-hidden rounded-lg border-2 bg-white transition ${i === actual ? 'border-naranja' : 'border-transparent opacity-70 hover:opacity-100'}`}
+            className={`h-14 w-16 shrink-0 overflow-hidden rounded-lg border-2 bg-white transition ${i === actual ? 'border-naranja' : 'border-transparent opacity-70 hover:opacity-100'}`}
           >
             <img src={f.miniatura} alt="" loading="lazy" className="h-full w-full object-cover" />
           </button>
@@ -204,14 +205,21 @@ export function TarjetaProducto({
   recien,
   indice,
   onVer,
-  onCotizar
+  onCotizar,
+  sinCondicion = false,
+  sinPiezas = false
 }: {
   p: Producto
   recien: boolean
   indice: number
   onVer: () => void
   onCotizar: () => void
+  /** Si todos los equipos son de la misma condición, la etiqueta no dice nada: se oculta. */
+  sinCondicion?: boolean
+  /** Si todos tienen las mismas piezas (p. ej. todos «Última pieza»), tampoco. */
+  sinPiezas?: boolean
 }) {
+  const conCondicion = Boolean(p.condicion) && !sinCondicion
   const resumen = [p.procesador, p.memoriaRAM, p.almacenamiento].filter(Boolean).join(' · ')
   return (
     <article
@@ -229,17 +237,19 @@ export function TarjetaProducto({
         <ImagenProducto p={p} />
       </button>
       <div className="flex flex-1 flex-col gap-2 p-4">
-        <div className="flex flex-wrap gap-1.5">
-          {p.condicion && <Etiqueta>{p.condicion}</Etiqueta>}
-          <Disponibilidad piezas={p.piezas} />
-        </div>
+        {(conCondicion || !sinPiezas) && (
+          <div className="flex flex-wrap gap-1.5">
+            {conCondicion && <Etiqueta>{p.condicion}</Etiqueta>}
+            {!sinPiezas && <Disponibilidad piezas={p.piezas} />}
+          </div>
+        )}
         <button type="button" onClick={onVer} className="text-left">
           <h3 className="font-display text-base font-bold leading-snug text-marino group-hover:text-acero">
             {nombreProducto(p)}
           </h3>
         </button>
         {resumen && <p className="text-sm text-slate-500">{resumen}</p>}
-        <div className="mt-auto flex items-end justify-between gap-2 pt-2">
+        <div className="mt-auto flex flex-wrap items-end justify-between gap-2 pt-2">
           <Precio precio={p.precio} />
           <button
             type="button"

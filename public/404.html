@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Catálogo · Soluciones en tu Negocio</title>
+    <script>
+      // GitHub Pages muestra esta página para cualquier dirección que no existe.
+      // Un link de equipo (…/p/<id>/) que aún no tiene su página abre la ficha;
+      // cualquier otra cosa regresa al catálogo.
+      ;(function () {
+        var m = /^(.*?\/)p\/([^/]+)\/?$/.exec(location.pathname)
+        location.replace(
+          m ? m[1] + '#/p/' + m[2] : location.pathname.replace(/^(\/[^/]+\/).*$/, '$1')
+        )
+      })()
+    </script>
+  </head>
+  <body></body>
+</html>

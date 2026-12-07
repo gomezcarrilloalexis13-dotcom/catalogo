@@ -23,7 +23,31 @@
     <link rel="icon" type="image/png" href="./simbolo.png" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!--
+        Letrero de «catálogo caído». Está oculto y solo aparece si a los 6 s la
+        página no arrancó (React reemplaza todo esto al cargar bien). Si la página
+        falla después de cargar, App muestra el mismo letrero (ver Caido.tsx).
+      -->
+      <div class="caido">
+        <img src="./logo.png" alt="Soluciones en tu Negocio" width="220" />
+        <h1>El catálogo no está disponible en este momento</h1>
+        <p>Estamos arreglándolo. Mientras tanto, con gusto te atendemos por WhatsApp.</p>
+        <a class="caido-wa" href="https://wa.me/526861670071?text=%C2%A1Hola!%20Quiero%20ver%20los%20equipos%20disponibles.">Escríbenos por WhatsApp</a>
+        <button type="button" onclick="location.reload()">Volver a intentar</button>
+        <small>686 167 0071 · Epatlán 3857, Valle de Puebla, Mexicali, B.C.</small>
+      </div>
+      <style>
+        body { margin: 0; }
+        .caido { width: 100%; opacity: 0; animation: caido-ver 0.3s ease 6s forwards; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #17324d; background: #f4f7fb; box-sizing: border-box; }
+        .caido h1 { margin: 10px 0 0; font-size: 24px; line-height: 1.2; max-width: 520px; }
+        .caido p { margin: 0; font-size: 16px; color: #4a5d70; max-width: 460px; }
+        .caido-wa { margin-top: 8px; padding: 14px 26px; border-radius: 999px; background: #25d366; color: #fff; font-weight: 700; text-decoration: none; font-size: 16px; }
+        .caido button { padding: 10px 20px; border-radius: 999px; border: 1px solid #c9d4e0; background: #fff; color: #17324d; font-size: 14px; cursor: pointer; }
+        .caido small { margin-top: 10px; color: #6b7c8d; font-size: 13px; }
+        @keyframes caido-ver { to { opacity: 1; } }
+      </style>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

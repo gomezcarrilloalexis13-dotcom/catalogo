@@ -267,12 +267,6 @@ export function Etiqueta({
   )
 }
 
-export function Disponibilidad({ piezas }: { piezas: number }) {
-  if (piezas <= 2)
-    return <Etiqueta tono="naranja">{piezas === 1 ? 'Última pieza' : 'Últimas piezas'}</Etiqueta>
-  return <Etiqueta tono="verde">Disponible</Etiqueta>
-}
-
 export function Precio({ precio, grande = false }: { precio: number | null; grande?: boolean }) {
   if (precio === null)
     return (
@@ -296,7 +290,6 @@ export function TarjetaProducto({
   onVer,
   onCotizar,
   sinCondicion = false,
-  sinPiezas = false
 }: {
   p: Producto
   recien: boolean
@@ -305,8 +298,6 @@ export function TarjetaProducto({
   onCotizar: () => void
   /** Si todos los equipos son de la misma condición, la etiqueta no dice nada: se oculta. */
   sinCondicion?: boolean
-  /** Si todos tienen las mismas piezas (p. ej. todos «Última pieza»), tampoco. */
-  sinPiezas?: boolean
 }) {
   const conCondicion = Boolean(p.condicion) && !sinCondicion
   // Lo que más pregunta el cliente, con su ícono (procesador, RAM, disco y video).
@@ -334,10 +325,9 @@ export function TarjetaProducto({
         <ImagenProducto p={p} />
       </button>
       <div className="flex flex-1 flex-col gap-2 p-4">
-        {(conCondicion || !sinPiezas) && (
+        {conCondicion && (
           <div className="flex flex-wrap gap-1.5">
-            {conCondicion && <Etiqueta>{p.condicion}</Etiqueta>}
-            {!sinPiezas && <Disponibilidad piezas={p.piezas} />}
+            <Etiqueta>{p.condicion}</Etiqueta>
           </div>
         )}
         <button type="button" onClick={onVer} className="text-left">

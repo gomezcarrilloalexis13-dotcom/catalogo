@@ -41,7 +41,6 @@ import {
   type Producto
 } from './logica'
 import {
-  Disponibilidad,
   Etiqueta,
   GaleriaProducto,
   ImagenProducto,
@@ -125,11 +124,9 @@ export default function App() {
   const categorias = useMemo(() => conteo(productos, 'categoria'), [productos])
   const condiciones = useMemo(() => conteo(productos, 'condicion'), [productos])
   const marcas = useMemo(() => conteo(productos, 'marca'), [productos])
-  // Etiquetas que todos los equipos comparten («Usado», «Última pieza») no ayudan a
+  // Si todos los equipos son de la misma condición («Usado»), la etiqueta no ayuda a
   // distinguir: se ocultan en las tarjetas mientras sean iguales para todos.
   const condicionUnica = condiciones.length === 1 ? condiciones[0]![0] : null
-  const piezasIguales =
-    productos.length > 1 && productos.every((p) => p.piezas === productos[0]!.piezas)
   const abierto = productos.find((p) => p.id === abiertoId) ?? null
   const estrellas = useMemo(() => destacados(productos, 3), [productos])
   const desde = useMemo(() => precioDesde(productos), [productos])
@@ -593,7 +590,6 @@ export default function App() {
               onVer={() => abrir(p)}
               onCotizar={() => agregar(p)}
               sinCondicion={condicionUnica !== null}
-              sinPiezas={piezasIguales}
             />
           ))}
         </div>
@@ -790,7 +786,6 @@ export default function App() {
               <div className="flex flex-wrap gap-1.5">
                 {abierto.categoria && <Etiqueta>{abierto.categoria}</Etiqueta>}
                 {abierto.condicion && <Etiqueta>{abierto.condicion}</Etiqueta>}
-                <Disponibilidad piezas={abierto.piezas} />
               </div>
               <button
                 type="button"

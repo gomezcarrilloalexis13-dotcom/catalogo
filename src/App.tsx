@@ -113,7 +113,8 @@ export default function App() {
   const demo = useMemo(() => new URLSearchParams(location.search).has('demo'), [])
   const [avisoDemo, setAvisoDemo] = useState(false)
   const numero = demo ? 'demo' : numeroWhatsApp(catalogo?.negocio.telefono ?? '')
-  const wa = (mensaje: string): string => (demo ? '#demo-whatsapp' : wa(mensaje))
+  const wa = (mensaje: string): string =>
+    demo ? '#demo-whatsapp' : urlWhatsApp(numero, mensaje)
   const renglones = Object.entries(cotizacion)
     .map(([id, cantidad]) => ({ producto: productos.find((p) => p.id === id), cantidad }))
     .filter((r): r is { producto: Producto; cantidad: number } => r.producto !== undefined)

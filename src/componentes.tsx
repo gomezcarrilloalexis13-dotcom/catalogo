@@ -36,6 +36,7 @@ import {
   dinero,
   fotosDe,
   nombreProducto,
+  resumen,
   tipoServicio,
   type Producto,
   type TipoServicio
@@ -308,7 +309,9 @@ export function TarjetaProducto({
       [HardDrive, p.almacenamiento],
       [MonitorPlay, p.gpu]
     ] as [LucideIcon, string | null][]
-  ).filter((d): d is [LucideIcon, string] => Boolean(d[1]))
+  )
+    .filter((d): d is [LucideIcon, string] => Boolean(d[1]))
+    .map(([icono, texto]): [LucideIcon, string] => [icono, resumen(texto)])
   return (
     <article
       className={`vidrio tarjeta entra group flex flex-col overflow-hidden rounded-2xl ${
@@ -337,8 +340,8 @@ export function TarjetaProducto({
         </button>
         {datos.length > 0 && (
           <ul className="space-y-1 text-[13px] leading-snug text-slate-600">
-            {datos.map(([Icono, texto]) => (
-              <li key={texto} className="flex items-start gap-1.5">
+            {datos.map(([Icono, texto], i) => (
+              <li key={i} className="flex items-start gap-1.5">
                 <Icono className="mt-0.5 h-3.5 w-3.5 shrink-0 text-acero" />
                 <span className="min-w-0">{texto}</span>
               </li>

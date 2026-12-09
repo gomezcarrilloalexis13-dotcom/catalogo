@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  resumen,
   botonesPagina,
   destacados,
   precioDesde,
@@ -198,5 +199,19 @@ describe('portada y servicios', () => {
     expect(tipoServicio('Configuración de red o impresora')).toBe('red')
     expect(tipoServicio('Recuperación de datos')).toBe('datos')
     expect(tipoServicio('Algo raro')).toBe('otro')
+  })
+})
+
+describe('resumen', () => {
+  it('quita el detalle entre paréntesis del final', () => {
+    expect(resumen('Intel Core i5-1135G7 (11ª gen, 4 núcleos / 8 hilos, hasta 4.2 GHz)')).toBe(
+      'Intel Core i5-1135G7'
+    )
+    expect(resumen('Intel Iris Xe (integrada)')).toBe('Intel Iris Xe')
+    expect(resumen('8 GB (5.92 GB utilizables)')).toBe('8 GB')
+  })
+  it('deja igual lo que no trae paréntesis', () => {
+    expect(resumen('16 GB DDR4 3200 MHz')).toBe('16 GB DDR4 3200 MHz')
+    expect(resumen('(integrada)')).toBe('(integrada)')
   })
 })

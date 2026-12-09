@@ -54,6 +54,16 @@ export function nombreProducto(p: Pick<Producto, 'marca' | 'modelo'>): string {
     : `${p.marca} ${p.modelo}`
 }
 
+/**
+ * La versión corta de una característica para la tarjeta: sin el detalle entre
+ * paréntesis del final («Intel Core i5-1135G7 (11ª gen, 4 núcleos…)» → «Intel
+ * Core i5-1135G7»). La ficha muestra el texto completo.
+ */
+export function resumen(texto: string): string {
+  const corto = texto.replace(/\s*\([^()]*\)\s*$/, '').trim()
+  return corto || texto
+}
+
 /** Las características que SÍ están capturadas (no se inventa ninguna). */
 export function especificaciones(p: Producto): [string, string][] {
   const filas: [string, string | null][] = [

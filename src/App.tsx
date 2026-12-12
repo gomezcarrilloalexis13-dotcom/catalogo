@@ -750,6 +750,9 @@ export default function App() {
             <p className="text-xs text-white/50 md:text-right">
               Precios en pesos mexicanos (MXN). Disponibilidad en tiempo real; confirma por WhatsApp
               antes de visitarnos.
+              <a href="#admin" className="mt-3 block text-white/35 hover:text-white/70">
+                Administrar
+              </a>
             </p>
           </div>
         </footer>
